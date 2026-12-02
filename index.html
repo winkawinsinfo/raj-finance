@@ -6,11 +6,12 @@
   <meta name="theme-color" content="#F7F3EC" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="K Finance" />
   <meta name="mobile-web-app-capable" content="yes" />
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/png" href="./icon.png" />
   <link rel="apple-touch-icon" href="./icon.png" />
-  <title>RAJ Finance</title>
+  <title>K Finance</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;500;600;700&family=Sarabun:wght@400;500;600;700&display=swap" rel="stylesheet" />
@@ -226,32 +227,38 @@
       color: #FFFFFF;
     }
 
-    /* Personal / Business Checkboxes */
+    /* Personal / Business Checkboxes inside Category card head */
     .scope-checks {
       display: inline-flex;
       align-items: center;
-      gap: 10px;
+      gap: 6px;
+      flex-shrink: 0;
     }
     .scope-check {
       display: inline-flex;
       align-items: center;
-      gap: 5px;
-      font-size: 12px;
+      gap: 4px;
+      font-size: 11.5px;
       font-weight: 700;
       color: var(--ink);
       cursor: pointer;
       user-select: none;
-      background: var(--surface);
+      background: var(--bg);
       border: 1px solid var(--line);
-      padding: 3px 9px;
-      border-radius: 9px;
+      padding: 2px 7px;
+      border-radius: 8px;
     }
     .scope-check input[type="checkbox"] {
-      width: 14px;
-      height: 14px;
+      width: 13px;
+      height: 13px;
       accent-color: var(--accent);
       margin: 0;
       cursor: pointer;
+    }
+    .period-sub {
+      font-size: 11px;
+      color: var(--ink-soft);
+      white-space: nowrap;
     }
 
     /* Main Scrollable Area */
@@ -680,13 +687,25 @@
       overflow: hidden;
       text-overflow: ellipsis;
     }
-    .tx-subnote {
-      font-size: 11px;
-      color: var(--ink-soft);
+    .tx-cat-note {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      margin-top: 5px;
+      flex-wrap: wrap;
+    }
+    .shop-note-inline {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--ink);
+      background: var(--bg);
+      border: 1px solid var(--line);
+      padding: 2px 8px;
+      border-radius: 7px;
+      max-width: 100%;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
-      margin-top: 1px;
     }
     .tx-amt {
       font-size: 14px;
@@ -946,9 +965,11 @@
     .pin-screen.hidden { display: none; }
 
     .pin-top-lock {
-      font-size: 18px;
-      opacity: 0.85;
-      letter-spacing: 1px;
+      font-family: var(--font-serif);
+      font-size: 24px;
+      font-weight: 700;
+      letter-spacing: 0.6px;
+      opacity: 0.95;
     }
 
     .pin-center {
@@ -1068,7 +1089,7 @@
 <body>
   <!-- Clean Mobile Lock-Screen PIN -->
   <div id="pinScreen" class="pin-screen">
-    <div class="pin-top-lock">🔒</div>
+    <div class="pin-top-lock">K Finance</div>
     <div class="pin-center">
       <div class="pin-dots" id="pinDots">
         <div class="pin-dot"></div><div class="pin-dot"></div><div class="pin-dot"></div>
@@ -1117,16 +1138,7 @@
         <button class="mode-pill" data-period="year">รายปี</button>
         <button class="mode-pill" data-period="all">ทั้งหมด</button>
       </div>
-      <div class="scope-checks">
-        <label class="scope-check">
-          <input type="checkbox" id="chkPersonal" checked />
-          <span>Personal</span>
-        </label>
-        <label class="scope-check">
-          <input type="checkbox" id="chkBusiness" checked />
-          <span>Business</span>
-        </label>
-      </div>
+      <span class="period-sub" id="periodSub"></span>
     </div>
 
     <div class="main-layout">
@@ -1168,7 +1180,16 @@
         <div class="card">
           <div class="card-head">
             <h3 class="card-title">สัดส่วนรายจ่ายตามหมวดหมู่</h3>
-            <span class="card-sub">แตะหมวดเพื่อกรอง</span>
+            <div class="scope-checks">
+              <label class="scope-check">
+                <input type="checkbox" id="chkPersonal" checked />
+                <span>Personal</span>
+              </label>
+              <label class="scope-check">
+                <input type="checkbox" id="chkBusiness" checked />
+                <span>Business</span>
+              </label>
+            </div>
           </div>
           <div id="donutContainer"></div>
         </div>
@@ -1551,6 +1572,9 @@
       document.getElementById('monthLabel').textContent =
         state.period === 'year' ? `ปี ${buddhistYear}` : `${THAI_MONTHS[state.month - 1]} ${String(buddhistYear).slice(-2)}`;
       document.getElementById('monthNav').style.visibility = state.period === 'all' ? 'hidden' : 'visible';
+      document.getElementById('periodSub').textContent =
+        state.period === 'month' ? `${THAI_MONTHS[state.month - 1]} ${buddhistYear}` :
+        state.period === 'year' ? `ภาพรวมปี ${buddhistYear}` : 'ข้อมูลทั้งหมด';
 
       const scopeText =
         state.showPersonal && state.showBusiness ? 'Personal + Business' :
@@ -1799,8 +1823,8 @@
           const barColor = opening ? '#C9BFAF' : transfer ? '#8E7CC3' : (CAT_COLOR[r.Category] || '#A6492A');
           const amtClass = opening ? 'opening' : transfer ? 'transfer' : (r.Type === 'รายรับ' ? 'income' : 'expense');
           const sign = transfer ? '⇄ ' : (r.Type === 'รายรับ' ? '+' : '-');
-          const primaryTitle = r.Shop_Note || r.Note || r.Category || r.Type;
-          const secondaryNote = r.Shop_Note && r.Note ? r.Note : '';
+          const primaryTitle = r.Note || r.Shop_Note || r.Category || r.Type;
+          const shopNoteVal = (r.Shop_Note || '').trim();
           const timeShort = (r.Time || '').slice(0, 5);
 
           return `
@@ -1811,18 +1835,20 @@
                   <span class="tx-note">${escapeHtml(primaryTitle)}</span>
                   <span class="tx-amt num ${amtClass}">${sign}${fmt(r.Amount)}</span>
                 </div>
-                ${secondaryNote ? `<div class="tx-subnote">${escapeHtml(secondaryNote)}</div>` : ''}
                 <div class="tx-bottom">
                   <div class="tx-meta">
                     <span class="bank-pill">${escapeHtml(r.Bank || 'Other')}</span>
                     ${biz ? `<span class="biz-pill">Business</span>` : ''}
                     <span>${timeShort}</span>
                   </div>
+                </div>
+                <div class="tx-cat-note">
                   ${!opening && !transfer ? `
                     <select class="quick-cat-select ${uncat ? 'uncat' : ''}" data-quick-row="${r.row_number}">
                       ${catOptsHtml(r.Category)}
                     </select>
                   ` : `<span class="bank-pill">${escapeHtml(r.Category)}</span>`}
+                  ${shopNoteVal ? `<span class="shop-note-inline">${escapeHtml(shopNoteVal)}</span>` : ''}
                 </div>
               </div>
             </div>
