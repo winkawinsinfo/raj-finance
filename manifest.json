@@ -1,11 +1,11 @@
 {
-  "name": "K Finance",
-  "short_name": "K Finance",
-  "description": "สรุปรายรับ-รายจ่ายและภาพรวมบัญชีส่วนบุคคล RAJ",
+  "name": "Finance",
+  "short_name": "Finance",
+  "description": "Personal Finance Dashboard",
   "start_url": "./",
   "display": "standalone",
-  "background_color": "#F7F3EC",
-  "theme_color": "#F7F3EC",
+  "background_color": "#FFFFFF",
+  "theme_color": "#FFFFFF",
   "orientation": "any",
   "icons": [
     {

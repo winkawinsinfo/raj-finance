@@ -1,41 +1,40 @@
 <!DOCTYPE html>
-<html lang="th">
+<html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <meta name="theme-color" content="#F7F3EC" />
+  <meta name="theme-color" content="#FFFFFF" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-  <meta name="apple-mobile-web-app-title" content="K Finance" />
+  <meta name="apple-mobile-web-app-title" content="Finance" />
   <meta name="mobile-web-app-capable" content="yes" />
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/png" href="./icon.png" />
   <link rel="apple-touch-icon" href="./icon.png" />
-  <title>K Finance</title>
+  <title>Finance</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;500;600;700&family=Sarabun:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <style>
     :root {
-      --bg: #F7F3EC;
+      --bg: #F6F8F7;
       --surface: #FFFFFF;
       --ink: #2B2723;
       --ink-soft: #7A736A;
-      --line: #E8E1D6;
-      --accent: #A6492A;
-      --accent-soft: #F1E0D5;
-      --accent-ink: #7A4326;
-      --purple: #8E7CC3;
-      --purple-hover: #7B68B0;
-      --purple-mid: #B4A7D6;
-      --purple-soft: #EDE7F6;
-      --purple-hover-soft: #E0D7F0;
+      --line: #E5EAE7;
+      --accent: #00B14F;
+      --accent-soft: #E8F8EE;
+      --accent-ink: #006B31;
+      --purple: #00B14F;
+      --purple-hover: #008A3D;
+      --purple-mid: #80D8A7;
+      --purple-soft: #E8F8EE;
+      --purple-hover-soft: #D4F2E0;
       --danger: #B6492A;
       --error-bg: #9C3B22;
       --income-green: #2E8555;
       --expense-red: #C62828;
-      --outer-bg: #DCD5C7;
-      --dashed: #C9BFAF;
+      --outer-bg: #EAEEEC;
+      --dashed: #C5D1CA;
       --radius: 14px;
       --font-ui: 'Noto Sans Thai', 'Leelawadee UI', 'Sukhumvit Set', 'Segoe UI', Tahoma, sans-serif;
       --font-num: 'Sarabun', 'Leelawadee UI', 'Sukhumvit Set', Tahoma, sans-serif;
@@ -44,6 +43,14 @@
       --safe-bottom: env(safe-area-inset-bottom, 0px);
       --header-h: 48px;
       --tabbar-h: 58px;
+
+      /* 6 Monochromatic Grab Green Group Colors */
+      --grp-income: #00B14F;
+      --grp-lifestyle: #005C29;
+      --grp-food: #008A3D;
+      --grp-debt: #00B14F;
+      --grp-business: #4CD084;
+      --grp-saving: #9CE5B8;
     }
 
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -87,7 +94,7 @@
       }
     }
 
-    /* Compact Sticky Header — "+ เพิ่มรายการ" on top-left + sync timestamp only */
+    /* Compact Sticky Header */
     .app-header {
       flex: 0 0 auto;
       padding: calc(6px + var(--safe-top)) 12px 6px;
@@ -169,7 +176,7 @@
       font-size: 11.5px;
       font-weight: 700;
       color: var(--ink);
-      padding: 0 5px;
+      padding: 0 6px;
       white-space: nowrap;
     }
 
@@ -190,7 +197,7 @@
     .icon-btn-sm.spinning { animation: spin 0.8s linear infinite; color: var(--purple); }
     @keyframes spin { to { transform: rotate(360deg); } }
 
-    /* Period + Personal/Business Scope Strip */
+    /* Period Strip */
     .period-strip {
       flex: 0 0 auto;
       padding: 6px 12px;
@@ -200,7 +207,6 @@
       align-items: center;
       justify-content: space-between;
       gap: 8px;
-      flex-wrap: wrap;
     }
     .mode-toggle {
       display: inline-flex;
@@ -216,18 +222,20 @@
       font-family: var(--font-ui);
       font-size: 11.5px;
       font-weight: 700;
-      padding: 4px 9px;
+      padding: 4px 10px;
       border-radius: 8px;
       cursor: pointer;
       transition: background 0.15s, color 0.15s;
     }
     .mode-pill:hover { background: var(--purple-hover-soft); }
-    .mode-pill.active {
-      background: var(--purple);
-      color: #FFFFFF;
+    .mode-pill.active { background: var(--purple); color: #FFFFFF; }
+    .period-sub {
+      font-size: 11px;
+      color: var(--ink-soft);
+      white-space: nowrap;
     }
 
-    /* Personal / Business Checkboxes inside Category card head */
+    /* Personal / Business Checkboxes inside Hero Donut card head */
     .scope-checks {
       display: inline-flex;
       align-items: center;
@@ -254,11 +262,6 @@
       accent-color: var(--accent);
       margin: 0;
       cursor: pointer;
-    }
-    .period-sub {
-      font-size: 11px;
-      color: var(--ink-soft);
-      white-space: nowrap;
     }
 
     /* Main Scrollable Area */
@@ -292,13 +295,13 @@
       .pane { padding: 14px 14px 28px; }
       .pane-overview {
         display: block !important;
-        flex: 0 0 46%;
-        max-width: 480px;
+        flex: 0 0 47%;
+        max-width: 500px;
         border-right: 1px solid var(--line);
       }
       .pane-transactions {
         display: block !important;
-        flex: 1 1 54%;
+        flex: 1 1 53%;
       }
       .pane-accounts { display: none !important; }
       .bottom-tabbar { display: none !important; }
@@ -309,7 +312,7 @@
       background: var(--surface);
       border: 1px solid var(--line);
       border-radius: var(--radius);
-      padding: 12px 14px;
+      padding: 13px 14px;
       margin-bottom: 10px;
     }
     .card-head {
@@ -318,9 +321,10 @@
       justify-content: space-between;
       margin-bottom: 10px;
       gap: 8px;
+      flex-wrap: wrap;
     }
     .card-title {
-      font-size: 13px;
+      font-size: 13.5px;
       font-weight: 700;
       color: var(--ink);
       margin: 0;
@@ -329,8 +333,191 @@
       font-size: 11px;
       color: var(--ink-soft);
     }
+    .card-title-block {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 2px;
+    }
+    .income-subline {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--income-green);
+      text-align: left;
+    }
 
-    /* KPI Hero — Neutral --bg boxes matching KBank/SCB cards, Green income / Red expense text */
+    /* Detailed Credit Card Layout (UOB — Clean Grab Green Tint) */
+    .cc-card {
+      background: #F4FBF7;
+      border: 1px solid #CDEBD9;
+      border-radius: 12px;
+      padding: 11px 12px;
+      cursor: pointer;
+      transition: border-color 0.15s, background 0.15s;
+    }
+    .cc-card:hover { border-color: var(--accent); }
+    .cc-card.active-filter {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+    .cc-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding-bottom: 8px;
+      margin-bottom: 8px;
+      border-bottom: 1px solid #D9EFE2;
+    }
+    .cc-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--ink);
+    }
+    .cc-num-tag {
+      font-size: 10.5px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 99px;
+      background: var(--purple-soft);
+      border: 1px solid var(--purple-mid);
+      color: var(--purple-hover);
+    }
+    .cc-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px 12px;
+    }
+    .cc-metric .cc-lbl {
+      font-size: 10.5px;
+      color: var(--ink-soft);
+      font-weight: 600;
+    }
+    .cc-metric .cc-val {
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--ink);
+      margin-top: 1px;
+    }
+    .cc-metric .cc-val.highlight { color: var(--purple-hover); }
+    .cc-metric .cc-val.due { color: var(--accent); }
+    .cc-foot {
+      margin-top: 8px;
+      padding-top: 7px;
+      border-top: 1px dashed #C6E6D3;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 10.5px;
+      color: var(--ink-soft);
+    }
+
+    /* HERO DONUT CHART (Top of Overview) */
+    .hero-donut-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+    }
+    .hero-donut-svg-box {
+      position: relative;
+      width: 196px;
+      height: 196px;
+      flex-shrink: 0;
+    }
+    .hero-donut-center {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      pointer-events: none;
+      padding: 0 18px;
+    }
+    .hero-donut-center .dc-lbl {
+      font-size: 10.5px;
+      color: var(--ink-soft);
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+    }
+    .hero-donut-center .dc-val {
+      font-size: 17px;
+      font-weight: 700;
+      color: var(--ink);
+      line-height: 1.2;
+      margin-top: 2px;
+    }
+    .hero-donut-center .dc-unit {
+      font-size: 10.5px;
+      color: var(--ink-soft);
+      font-weight: 600;
+    }
+
+    .group-legend-grid {
+      width: 100%;
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 6px;
+    }
+    .grp-leg-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 6px 9px;
+      border-radius: 10px;
+      background: var(--bg);
+      border: 1px solid var(--line);
+      cursor: pointer;
+      transition: border-color 0.15s, background 0.15s;
+    }
+    .grp-leg-row:hover { border-color: var(--purple); }
+    .grp-leg-row.active-filter {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+    .grp-leg-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+    .grp-dot {
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+    .grp-leg-name {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--ink);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .grp-leg-right {
+      display: flex;
+      align-items: baseline;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+    .grp-leg-amt {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--ink);
+    }
+    .grp-leg-pct {
+      font-size: 11px;
+      color: var(--ink-soft);
+      min-width: 30px;
+      text-align: right;
+    }
+
+    /* KPI Summary Card */
     .kpi-hero {
       background: var(--surface);
       border: 1px solid var(--line);
@@ -350,13 +537,13 @@
     .kpi-top-lbl {
       font-size: 11px;
       color: var(--ink-soft);
-      font-weight: 500;
+      font-weight: 600;
     }
     .kpi-net-val {
-      font-size: 22px;
+      font-size: 19px;
       font-weight: 700;
       color: var(--ink);
-      line-height: 1.15;
+      line-height: 1.2;
     }
     .kpi-net-val.pos { color: var(--income-green); }
     .kpi-net-val.neg { color: var(--expense-red); }
@@ -382,10 +569,9 @@
     .kpi-box.income .lbl-txt { color: var(--income-green); }
     .kpi-box.expense .lbl-txt { color: var(--expense-red); }
     .kpi-box .val {
-      font-size: 16.5px;
+      font-size: 15px;
       font-weight: 700;
       margin-top: 2px;
-      color: var(--ink);
     }
     .kpi-box.income .val { color: var(--income-green); }
     .kpi-box.expense .val { color: var(--expense-red); }
@@ -406,10 +592,7 @@
       align-items: center;
       justify-content: space-between;
     }
-    .acct-group-lbl .group-total {
-      color: var(--ink);
-      font-size: 12px;
-    }
+    .acct-group-lbl .group-total { color: var(--ink); font-size: 12px; }
     .acct-grid {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(135px, 1fr));
@@ -424,25 +607,15 @@
       transition: border-color 0.15s, background 0.15s;
     }
     .acct-card:hover { border-color: var(--purple); }
-    .acct-card.active-filter {
-      border-color: var(--purple);
-      background: var(--purple-soft);
-    }
-    .acct-card.credit {
-      background: #FAF8FD;
-      border-color: #E1D8F2;
-    }
+    .acct-card.active-filter { border-color: var(--purple); background: var(--purple-soft); }
+    .acct-card.credit { background: #FAF8FD; border-color: #E1D8F2; }
     .acct-card .acct-top {
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 4px;
     }
-    .acct-name {
-      font-size: 12.5px;
-      font-weight: 700;
-      color: var(--ink);
-    }
+    .acct-name { font-size: 12.5px; font-weight: 700; color: var(--ink); }
     .acct-tag {
       font-size: 10px;
       font-weight: 700;
@@ -457,89 +630,9 @@
       border-color: var(--purple-mid);
       color: var(--purple);
     }
-    .acct-bal {
-      font-size: 15.5px;
-      font-weight: 700;
-      margin-top: 4px;
-      color: var(--ink);
-    }
+    .acct-bal { font-size: 14.5px; font-weight: 700; margin-top: 4px; color: var(--ink); }
     .acct-card.credit .acct-bal { color: var(--purple-hover); }
-    .acct-meta {
-      font-size: 10.5px;
-      color: var(--ink-soft);
-      margin-top: 1px;
-    }
-
-    /* Donut Chart + Top Categories */
-    .donut-wrap {
-      display: flex;
-      align-items: center;
-      gap: 14px;
-    }
-    .donut-svg-box {
-      position: relative;
-      width: 116px;
-      height: 116px;
-      flex-shrink: 0;
-    }
-    .donut-center {
-      position: absolute;
-      inset: 0;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      text-align: center;
-      pointer-events: none;
-    }
-    .donut-center .dc-lbl { font-size: 10px; color: var(--ink-soft); }
-    .donut-center .dc-val { font-size: 13px; font-weight: 700; color: var(--ink); }
-    .cat-legend {
-      flex: 1;
-      min-width: 0;
-      display: flex;
-      flex-direction: column;
-      gap: 5px;
-    }
-    .cat-leg-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 6px;
-      font-size: 12px;
-      padding: 3px 6px;
-      border-radius: 8px;
-      cursor: pointer;
-    }
-    .cat-leg-row:hover { background: var(--bg); }
-    .cat-leg-row.active-filter { background: var(--accent-soft); }
-    .cat-leg-left {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      min-width: 0;
-    }
-    .cat-dot {
-      width: 9px;
-      height: 9px;
-      border-radius: 50%;
-      flex-shrink: 0;
-    }
-    .cat-leg-name {
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      color: var(--ink);
-      font-weight: 500;
-    }
-    .cat-leg-right {
-      display: flex;
-      align-items: baseline;
-      gap: 5px;
-      flex-shrink: 0;
-    }
-    .cat-leg-amt { font-weight: 700; color: var(--ink); font-size: 12px; }
-    .cat-leg-pct { font-size: 10.5px; color: var(--ink-soft); }
+    .acct-meta { font-size: 10.5px; color: var(--ink-soft); margin-top: 1px; }
 
     /* Uncategorized Alert Banner */
     .triage-banner {
@@ -548,17 +641,13 @@
       justify-content: space-between;
       gap: 8px;
       background: var(--accent-soft);
-      border: 1px solid #E5C8B8;
+      border: 1px solid #C6EBD5;
       border-radius: 12px;
       padding: 8px 12px;
       margin-bottom: 10px;
       cursor: pointer;
     }
-    .triage-banner .tb-txt {
-      font-size: 12px;
-      font-weight: 600;
-      color: var(--accent-ink);
-    }
+    .triage-banner .tb-txt { font-size: 12px; font-weight: 600; color: var(--accent-ink); }
     .triage-banner .tb-btn {
       font-size: 11px;
       font-weight: 700;
@@ -644,7 +733,7 @@
       cursor: pointer;
     }
 
-    /* Transaction Date Group & Rows */
+    /* Transaction Date Group & Rows (Unified 6-Color Coding) */
     .date-group-head {
       font-size: 11.5px;
       font-weight: 700;
@@ -665,11 +754,11 @@
       cursor: pointer;
       transition: background 0.12s, border-color 0.12s;
     }
-    .tx-row:hover { background: #FDFBF7; border-color: #D8CFC2; }
+    .tx-row:hover { background: #F9FCFA; border-color: #C5DFD0; }
     .tx-cat-bar {
-      width: 4px;
+      width: 5px;
       align-self: stretch;
-      border-radius: 4px;
+      border-radius: 5px;
       flex-shrink: 0;
     }
     .tx-main { flex: 1; min-width: 0; }
@@ -687,28 +776,8 @@
       overflow: hidden;
       text-overflow: ellipsis;
     }
-    .tx-cat-note {
-      display: flex;
-      align-items: center;
-      gap: 7px;
-      margin-top: 5px;
-      flex-wrap: wrap;
-    }
-    .shop-note-inline {
-      font-size: 12px;
-      font-weight: 600;
-      color: var(--ink);
-      background: var(--bg);
-      border: 1px solid var(--line);
-      padding: 2px 8px;
-      border-radius: 7px;
-      max-width: 100%;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
     .tx-amt {
-      font-size: 14px;
+      font-size: 13.5px;
       font-weight: 700;
       white-space: nowrap;
       flex-shrink: 0;
@@ -723,7 +792,7 @@
       align-items: center;
       justify-content: space-between;
       gap: 6px;
-      margin-top: 4px;
+      margin-top: 3px;
     }
     .tx-meta {
       font-size: 11px;
@@ -742,13 +811,19 @@
       border: 1px solid var(--line);
       color: var(--ink);
     }
-    .biz-pill {
+    .grp-pill {
       font-size: 9.5px;
       font-weight: 700;
-      padding: 1px 5px;
+      padding: 1px 6px;
       border-radius: 6px;
-      background: var(--purple-soft);
-      color: var(--purple-hover);
+      color: #FFFFFF;
+    }
+    .tx-cat-note {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      margin-top: 5px;
+      flex-wrap: wrap;
     }
     .quick-cat-select {
       font-family: var(--font-ui);
@@ -759,13 +834,26 @@
       border: 1px solid var(--line);
       background: var(--bg);
       color: var(--ink);
-      max-width: 150px;
+      max-width: 155px;
       cursor: pointer;
     }
     .quick-cat-select.uncat {
       border-color: var(--accent);
       background: var(--accent-soft);
       color: var(--accent);
+    }
+    .shop-note-inline {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--ink);
+      background: var(--bg);
+      border: 1px solid var(--line);
+      padding: 2px 8px;
+      border-radius: 7px;
+      max-width: 100%;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
     /* Bottom Tabbar (Cover Screen only) */
@@ -840,9 +928,7 @@
       flex-direction: column;
       overflow: hidden;
     }
-    @media (min-width: 640px) {
-      .sheet { border-radius: 18px; }
-    }
+    @media (min-width: 640px) { .sheet { border-radius: 18px; } }
     .sheet-head {
       padding: 13px 16px;
       background: var(--surface);
@@ -912,16 +998,11 @@
       font-family: var(--font-num);
       font-size: 22px;
       font-weight: 700;
-      color: var(--accent);
+      color: var(--accent-ink);
       background: var(--accent-soft);
-      border-color: #E5C8B8;
+      border-color: #C6EBD5;
     }
-    .field-row {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
-    }
-
+    .field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
     .sheet-foot {
       padding: 12px 16px calc(12px + var(--safe-bottom));
       background: var(--surface);
@@ -949,29 +1030,28 @@
       border: 1px solid #EBC7BC;
     }
 
-    /* Clean Mobile Lock-Screen Style PIN Screen (One UI inspired, warm RAJ tones) */
+    /* Clean Mobile Lock-Screen PIN (Grab Green Gradient) */
     .pin-screen {
       position: fixed;
       inset: 0;
-      background: linear-gradient(165deg, #4E4A46 0%, #63584E 48%, #7F6752 100%);
+      background: linear-gradient(165deg, #005C29 0%, #008A3D 50%, #00B14F 100%);
       z-index: 200;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: space-between;
-      padding: calc(28px + var(--safe-top)) 24px calc(36px + var(--safe-bottom));
+      padding: calc(28px + var(--safe-top)) 24px calc(32px + var(--safe-bottom));
       color: #FFFFFF;
     }
     .pin-screen.hidden { display: none; }
-
     .pin-top-lock {
-      font-family: var(--font-serif);
-      font-size: 24px;
-      font-weight: 700;
-      letter-spacing: 0.6px;
+      font-family: var(--font-ui);
+      font-size: 20px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 2.5px;
       opacity: 0.95;
     }
-
     .pin-center {
       width: 100%;
       max-width: 280px;
@@ -979,7 +1059,6 @@
       flex-direction: column;
       align-items: center;
     }
-
     .pin-dots {
       display: flex;
       justify-content: center;
@@ -994,12 +1073,7 @@
       background: transparent;
       transition: background 0.12s, border-color 0.12s, transform 0.12s;
     }
-    .pin-dot.filled {
-      background: #FFFFFF;
-      border-color: #FFFFFF;
-      transform: scale(1.08);
-    }
-
+    .pin-dot.filled { background: #FFFFFF; border-color: #FFFFFF; transform: scale(1.08); }
     .pin-err {
       min-height: 22px;
       font-size: 12.5px;
@@ -1008,7 +1082,6 @@
       margin-bottom: 18px;
       text-align: center;
     }
-
     .keypad {
       display: grid;
       grid-template-columns: repeat(3, 68px);
@@ -1033,29 +1106,22 @@
       transition: background 0.12s, transform 0.08s;
       user-select: none;
     }
-    .key-btn:active {
-      background: rgba(255, 255, 255, 0.32);
-      transform: scale(0.95);
-    }
-    .key-btn .k-num {
-      font-size: 26px;
-      font-weight: 500;
-      line-height: 1.05;
-    }
-    .key-btn .k-abc {
-      font-family: var(--font-ui);
-      font-size: 9px;
-      letter-spacing: 1.2px;
-      opacity: 0.72;
-      margin-top: 1px;
-    }
-    .key-btn.fn {
-      font-family: var(--font-ui);
-      font-size: 16px;
-      font-weight: 600;
-    }
+    .key-btn:active { background: rgba(255, 255, 255, 0.32); transform: scale(0.95); }
+    .key-btn .k-num { font-size: 26px; font-weight: 500; line-height: 1.05; }
+    .key-btn .k-abc { font-family: var(--font-ui); font-size: 9px; letter-spacing: 1.2px; opacity: 0.72; margin-top: 1px; }
+    .key-btn.fn { font-family: var(--font-ui); font-size: 16px; font-weight: 600; }
 
-    .pin-bottom-spacer { height: 12px; }
+    .demo-btn {
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      color: #FFFFFF;
+      font-family: var(--font-ui);
+      font-size: 12px;
+      font-weight: 600;
+      padding: 7px 16px;
+      border-radius: 99px;
+      cursor: pointer;
+    }
 
     /* Toast */
     .toast {
@@ -1077,19 +1143,13 @@
     }
     .toast.show { transform: translateX(-50%) translateY(0); }
     .toast.error { background: var(--error-bg); }
-
-    .empty-state {
-      text-align: center;
-      padding: 28px 16px;
-      color: var(--ink-soft);
-      font-size: 12.5px;
-    }
+    .empty-state { text-align: center; padding: 28px 16px; color: var(--ink-soft); font-size: 12.5px; }
   </style>
 </head>
 <body>
   <!-- Clean Mobile Lock-Screen PIN -->
   <div id="pinScreen" class="pin-screen">
-    <div class="pin-top-lock">K Finance</div>
+    <div class="pin-top-lock">FINANCE</div>
     <div class="pin-center">
       <div class="pin-dots" id="pinDots">
         <div class="pin-dot"></div><div class="pin-dot"></div><div class="pin-dot"></div>
@@ -1106,80 +1166,53 @@
         <button class="key-btn" data-k="7"><span class="k-num">7</span><span class="k-abc">PQRS</span></button>
         <button class="key-btn" data-k="8"><span class="k-num">8</span><span class="k-abc">TUV</span></button>
         <button class="key-btn" data-k="9"><span class="k-num">9</span><span class="k-abc">WXYZ</span></button>
-        <button class="key-btn fn" data-k="back" aria-label="ลบ">⌫</button>
+        <button class="key-btn fn" data-k="back" aria-label="Delete">⌫</button>
         <button class="key-btn" data-k="0"><span class="k-num">0</span></button>
         <button class="key-btn fn" data-k="ok">OK</button>
       </div>
     </div>
-    <div class="pin-bottom-spacer"></div>
+    <div style="height:12px"></div>
   </div>
 
   <!-- Main App -->
   <div id="appFrame" class="app-frame" data-tab="overview">
     <header class="app-header">
       <div class="header-left">
-        <button class="add-top-btn" id="topAddBtn">＋ เพิ่มรายการ</button>
-        <span class="sync-time" id="syncStatus">อัปเดต --:--</span>
+        <button class="add-top-btn" id="topAddBtn">＋ Add</button>
+        <span class="sync-time" id="syncStatus">Updated --:--</span>
       </div>
       <div class="header-actions">
         <div class="month-nav" id="monthNav">
-          <button id="prevMonth" aria-label="ก่อนหน้า">‹</button>
-          <span class="month-label" id="monthLabel">ธ.ค. 69</span>
-          <button id="nextMonth" aria-label="ถัดไป">›</button>
+          <button id="prevMonth" aria-label="Previous">‹</button>
+          <span class="month-label" id="monthLabel">Dec 2026</span>
+          <button id="nextMonth" aria-label="Next">›</button>
         </div>
-        <button class="icon-btn-sm" id="refreshBtn" title="รีเฟรชข้อมูล">↻</button>
-        <button class="icon-btn-sm" id="lockBtn" title="ล็อกหน้าจอ">🔒</button>
+        <button class="icon-btn-sm" id="refreshBtn" title="Refresh">↻</button>
+        <button class="icon-btn-sm" id="lockBtn" title="Lock">🔒</button>
       </div>
     </header>
 
     <div class="period-strip">
       <div class="mode-toggle" id="periodToggle">
-        <button class="mode-pill active" data-period="month">รายเดือน</button>
-        <button class="mode-pill" data-period="year">รายปี</button>
-        <button class="mode-pill" data-period="all">ทั้งหมด</button>
+        <button class="mode-pill active" data-period="month">Month</button>
+        <button class="mode-pill" data-period="year">Year</button>
+        <button class="mode-pill" data-period="all">All</button>
       </div>
       <span class="period-sub" id="periodSub"></span>
     </div>
 
     <div class="main-layout">
-      <!-- Left / Overview Pane -->
+      <!-- Left / Overview Pane: BIG DONUT CHART FIRST -->
       <section class="pane pane-overview" id="paneOverview">
         <div id="triageBannerSlot"></div>
 
-        <div class="kpi-hero">
-          <div class="kpi-top">
-            <div>
-              <div class="kpi-top-lbl" id="kpiScopeLabel">สุทธิประจำช่วงเวลา (Personal + Business)</div>
-              <div class="kpi-net-val serif-num" id="kpiNet">฿0.00</div>
-            </div>
-            <div style="text-align:right">
-              <div class="kpi-top-lbl">เงินสดรวมทุกบัญชี</div>
-              <div class="num" style="font-size:15px;font-weight:700;color:var(--ink)" id="kpiTotalCash">฿0.00</div>
-            </div>
-          </div>
-          <div class="kpi-pair">
-            <div class="kpi-box income">
-              <div class="lbl"><span class="lbl-txt">รายรับ</span><span class="cnt" id="kpiInCnt">0 รายการ</span></div>
-              <div class="val num" id="kpiIn">0.00</div>
-            </div>
-            <div class="kpi-box expense">
-              <div class="lbl"><span class="lbl-txt">รายจ่าย</span><span class="cnt" id="kpiOutCnt">0 รายการ</span></div>
-              <div class="val num" id="kpiOut">0.00</div>
-            </div>
-          </div>
-        </div>
-
+        <!-- 1. HERO DONUT CHART (Top of Overview — 5 Expense/Saving Groups + Income subline) -->
         <div class="card">
-          <div class="card-head">
-            <h3 class="card-title">ภาพรวมบัญชี & บัตรเครดิต</h3>
-            <span class="card-sub">แตะเพื่อกรองรายการ</span>
-          </div>
-          <div id="accountsContainer"></div>
-        </div>
-
-        <div class="card">
-          <div class="card-head">
-            <h3 class="card-title">สัดส่วนรายจ่ายตามหมวดหมู่</h3>
+          <div class="card-head" style="align-items:flex-start">
+            <div class="card-title-block">
+              <h3 class="card-title">Overview Breakdown</h3>
+              <div class="income-subline num" id="overviewIncomeLine">Income : 0.00 Baht</div>
+            </div>
             <div class="scope-checks">
               <label class="scope-check">
                 <input type="checkbox" id="chkPersonal" checked />
@@ -1193,18 +1226,51 @@
           </div>
           <div id="donutContainer"></div>
         </div>
+
+        <!-- 2. Cashflow KPI Card -->
+        <div class="kpi-hero">
+          <div class="kpi-top">
+            <div>
+              <div class="kpi-top-lbl">Net Cashflow</div>
+              <div class="kpi-net-val num" id="kpiNet">0.00 Baht</div>
+            </div>
+            <div style="text-align:right">
+              <div class="kpi-top-lbl">Total Cash</div>
+              <div class="num" style="font-size:14px;font-weight:700;color:var(--ink)" id="kpiTotalCash">0.00 Baht</div>
+            </div>
+          </div>
+          <div class="kpi-pair">
+            <div class="kpi-box income">
+              <div class="lbl"><span class="lbl-txt">Income</span><span class="cnt" id="kpiInCnt">0 items</span></div>
+              <div class="val num" id="kpiIn">0.00 Baht</div>
+            </div>
+            <div class="kpi-box expense">
+              <div class="lbl"><span class="lbl-txt">Expense</span><span class="cnt" id="kpiOutCnt">0 items</span></div>
+              <div class="val num" id="kpiOut">0.00 Baht</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 3. Accounts & Credit Cards -->
+        <div class="card">
+          <div class="card-head">
+            <h3 class="card-title">Accounts & Credit Cards</h3>
+            <span class="card-sub">Tap to filter</span>
+          </div>
+          <div id="accountsContainer"></div>
+        </div>
       </section>
 
       <!-- Right / Transactions Pane -->
       <section class="pane pane-transactions" id="paneTransactions">
         <div class="tx-controls">
-          <input type="search" id="searchInput" class="search-input" placeholder="ค้นหาชื่อร้าน, รายการ, ธนาคาร, หมวดหมู่..." />
+          <input type="search" id="searchInput" class="search-input" placeholder="Search shop, note, bank, category..." />
           <div class="filter-chips" id="filterChips">
-            <button class="chip active" data-filter="all">ทั้งหมด</button>
-            <button class="chip warn" data-filter="uncat">รอจัดหมวด <span class="chip-badge" id="uncatBadge">0</span></button>
-            <button class="chip" data-filter="รายจ่าย">รายจ่าย</button>
-            <button class="chip" data-filter="รายรับ">รายรับ</button>
-            <button class="chip" data-filter="โอนระหว่างบัญชี">โอน/บัตร</button>
+            <button class="chip active" data-filter="all">All</button>
+            <button class="chip warn" data-filter="uncat">Uncategorized <span class="chip-badge" id="uncatBadge">0</span></button>
+            <button class="chip" data-filter="รายจ่าย">Expense</button>
+            <button class="chip" data-filter="รายรับ">Income</button>
+            <button class="chip" data-filter="โอนระหว่างบัญชี">Transfer</button>
           </div>
           <div class="active-tag-bar" id="activeTagBar" style="display:none"></div>
         </div>
@@ -1215,8 +1281,8 @@
       <section class="pane pane-accounts" id="paneAccounts">
         <div class="card">
           <div class="card-head">
-            <h3 class="card-title">บัญชีเงินสดและธนาคาร</h3>
-            <span class="card-sub">คำนวณจากยอดยกมา + เงินเข้า-ออก</span>
+            <h3 class="card-title">Accounts & Credit Cards</h3>
+            <span class="card-sub">Live balance</span>
           </div>
           <div id="accountsMobileContainer"></div>
         </div>
@@ -1226,86 +1292,86 @@
     <!-- Bottom Tabbar (Cover Screen <640px) -->
     <nav class="bottom-tabbar">
       <button class="tab-btn active" data-go="overview">
-        <span class="t-ic">◫</span><span>ภาพรวม</span>
+        <span class="t-ic">◫</span><span>Overview</span>
       </button>
       <button class="tab-btn" data-go="transactions">
-        <span class="t-ic">☰</span><span>รายการ</span>
+        <span class="t-ic">☰</span><span>Transactions</span>
         <span class="tab-dot" id="tabUncatDot" style="display:none">0</span>
       </button>
       <button class="tab-btn" data-go="accounts">
-        <span class="t-ic">◈</span><span>บัญชี</span>
+        <span class="t-ic">◈</span><span>Accounts</span>
       </button>
     </nav>
   </div>
 
-  <!-- Add / Edit Transaction Bottom Sheet -->
+  <!-- Add / Edit Transaction Modal -->
   <div id="txModal" class="overlay">
     <div class="sheet">
       <div class="sheet-head">
-        <h2 id="modalTitle">เพิ่มรายการใหม่</h2>
+        <h2 id="modalTitle">Add Transaction</h2>
         <button class="sheet-close" id="closeModal">✕</button>
       </div>
       <div class="sheet-body">
         <div class="type-tabs" id="typeTabs">
-          <button type="button" class="type-tab active" data-type="รายจ่าย">รายจ่าย</button>
-          <button type="button" class="type-tab" data-type="รายรับ">รายรับ</button>
-          <button type="button" class="type-tab" data-type="โอนระหว่างบัญชี">โอนระหว่างบัญชี</button>
+          <button type="button" class="type-tab active" data-type="รายจ่าย">Expense</button>
+          <button type="button" class="type-tab" data-type="รายรับ">Income</button>
+          <button type="button" class="type-tab" data-type="โอนระหว่างบัญชี">Transfer</button>
         </div>
 
         <div class="field">
-          <label>จำนวนเงิน (บาท)</label>
+          <label>Amount (Baht)</label>
           <input type="number" step="0.01" inputmode="decimal" id="fAmount" class="amt-input" placeholder="0.00" />
         </div>
 
         <div class="field">
-          <label>ชื่อร้าน / ชื่อรายการ (Shop Note)</label>
-          <input type="text" id="fShopNote" placeholder="เช่น รสดีเด็ด, Totti, Daiso, กาวตะปู..." />
+          <label>Shop / Item Name (Note)</label>
+          <input type="text" id="fShopNote" placeholder="e.g. รสดีเด็ด, Totti, Daiso, กาวตะปู..." />
         </div>
 
         <div class="field-row">
           <div class="field">
-            <label id="fBankLabel">บัญชี / บัตร</label>
+            <label id="fBankLabel">Account / Card</label>
             <select id="fBank">
               <option value="KBank">KBank (x5982)</option>
               <option value="SCB">SCB</option>
-              <option value="UOB">UOB บัตรเครดิต (x9685)</option>
-              <option value="เงินสด">เงินสด (Cash)</option>
+              <option value="UOB">UOB Credit Card (x9685)</option>
+              <option value="เงินสด">Cash</option>
             </select>
           </div>
           <div class="field" id="fToBankWrap" style="display:none">
-            <label>โอนเข้าบัญชี / บัตร</label>
+            <label>Destination Account</label>
             <select id="fToBank">
               <option value="KBank">KBank (x5982)</option>
               <option value="SCB">SCB</option>
-              <option value="UOB">UOB บัตรเครดิต (x9685)</option>
-              <option value="เงินสด">เงินสด (Cash)</option>
+              <option value="UOB">UOB Credit Card (x9685)</option>
+              <option value="เงินสด">Cash</option>
             </select>
           </div>
           <div class="field" id="fCatWrap">
-            <label>หมวดหมู่ (Dropdown)</label>
+            <label>Category</label>
             <select id="fCategory"></select>
           </div>
         </div>
 
         <div class="field-row">
           <div class="field">
-            <label>วันที่</label>
+            <label>Date</label>
             <input type="date" id="fDate" />
           </div>
           <div class="field">
-            <label>เวลา</label>
+            <label>Time</label>
             <input type="time" id="fTime" step="1" />
           </div>
         </div>
 
         <div class="field">
-          <label>รายละเอียดเพิ่มเติม / บันทึกจากระบบ (Note)</label>
-          <input type="text" id="fNote" placeholder="รายละเอียดเพิ่มเติม (ถ้ามี)" />
+          <label>System / Extra Details</label>
+          <input type="text" id="fNote" placeholder="Optional details" />
         </div>
       </div>
       <div class="sheet-foot">
-        <button type="button" class="btn btn-danger" id="deleteBtn" style="display:none">ลบแถวนี้</button>
-        <button type="button" class="btn btn-primary" id="saveBtn">บันทึกลง Google Sheets</button>
+        <button type="button" class="btn btn-danger" id="deleteBtn" style="display:none">Delete</button>
+        <button type="button" class="btn btn-primary" id="saveBtn">Save Transaction</button>
       </div>
     </div>
   </div>
@@ -1315,53 +1381,48 @@
   <script>
     const API_URL = 'https://n8n.winkawins.win/webhook/raj-finance-api';
 
-    // 18 Official Categories matching Google Sheets RAJ Finance (with distinct CI-harmonized colors)
-    const OFFICIAL_CATEGORIES = [
-      { name: 'อาหาร', color: '#B6562F', scope: 'personal' },
-      { name: 'กาแฟ', color: '#6B4A36', scope: 'personal' },
-      { name: 'ของใช้ในบ้าน', color: '#C9A26A', scope: 'personal' },
-      { name: 'ยา', color: '#3F8E8A', scope: 'personal' },
-      { name: 'ค่ารักษาพยาบาล/เสริมความงาม', color: '#A35D6A', scope: 'personal' },
-      { name: 'สาธารณูปโภค', color: '#7E97A6', scope: 'personal' },
-      { name: 'ค่าเดินทาง', color: '#4D7EA8', scope: 'personal' },
-      { name: 'Art&Design', color: '#8E7CC3', scope: 'personal' },
-      { name: 'นันทนาการ', color: '#B484A8', scope: 'personal' },
-      { name: 'ค่าวัสดุก่อสร้าง', color: '#6B5B95', scope: 'business' },
-      { name: 'ค่าแรงช่างรัตน์', color: '#D69A2D', scope: 'business' },
-      { name: 'ค่าแรงช่างอ้วน', color: '#E0B23E', scope: 'business' },
-      { name: 'ค่าแรงอื่นๆ/คอมมิชชั่น', color: '#9C6B30', scope: 'business' },
-      { name: 'เงินลงทุน', color: '#7A8B69', scope: 'personal' },
-      { name: 'จ่ายค่าบัตรเครดิต', color: '#7B68B0', scope: 'personal' },
-      { name: 'ค่าผ่อนรถ', color: '#8C5A3C', scope: 'personal' },
-      { name: 'ค่ามือถือ', color: '#5C8FA1', scope: 'personal' },
-      { name: 'ค่าเบี้ยประกัน', color: '#3C8C7D', scope: 'personal' }
+    // 6 Unified Monochromatic Green Groups (Grab Palette)
+    const GROUPS = [
+      { id: 'income', label: 'Income', color: '#00B14F', text: '#FFFFFF', cats: [] },
+      { id: 'lifestyle', label: 'Lifestyle & Personal', color: '#005C29', text: '#FFFFFF', cats: ['ของใช้ในบ้าน', 'ยา', 'ค่ารักษาพยาบาล/เสริมความงาม', 'Art&Design', 'นันทนาการ', 'งานออกแบบ'] },
+      { id: 'food', label: 'Food & Transport', color: '#008A3D', text: '#FFFFFF', cats: ['อาหาร', 'กาแฟ', 'ค่าเดินทาง', 'อาหารและเครื่องดื่ม'] },
+      { id: 'debt', label: 'Debt', color: '#00B14F', text: '#FFFFFF', cats: ['จ่ายค่าบัตรเครดิต', 'ค่าผ่อนรถ', 'ค่ามือถือ', 'ค่าเบี้ยประกัน', 'สาธารณูปโภค'] },
+      { id: 'business', label: 'Business', color: '#4CD084', text: '#004720', cats: ['ค่าวัสดุก่อสร้าง', 'ค่าแรงช่างรัตน์', 'ค่าแรงช่างอ้วน', 'ค่าแรงอื่นๆ/คอมมิชชั่น', 'ค่าแรงช่าง'] },
+      { id: 'saving', label: 'Saving & Investment', color: '#9CE5B8', text: '#004720', cats: ['เงินลงทุน'] }
     ];
+    const GROUP_MAP = Object.fromEntries(GROUPS.map(g => [g.id, g]));
 
-    const BUSINESS_SET = new Set([
-      'ค่าวัสดุก่อสร้าง',
-      'ค่าแรงช่างรัตน์',
-      'ค่าแรงช่างอ้วน',
-      'ค่าแรงอื่นๆ/คอมมิชชั่น',
-      'ค่าแรงช่าง' // backward compatibility for older rows
-    ]);
-
-    const OFFICIAL_SET = new Set(OFFICIAL_CATEGORIES.map(c => c.name));
-    const CAT_COLOR = Object.fromEntries(OFFICIAL_CATEGORIES.map(c => [c.name, c.color]));
-    // Legacy category color fallbacks
-    CAT_COLOR['อาหารและเครื่องดื่ม'] = '#B6562F';
-    CAT_COLOR['ค่าแรงช่าง'] = '#D69A2D';
-    CAT_COLOR['งานออกแบบ'] = '#8E7CC3';
-
+    const OFFICIAL_CATEGORIES = [
+      'อาหาร', 'กาแฟ', 'ของใช้ในบ้าน', 'ยา', 'ค่ารักษาพยาบาล/เสริมความงาม',
+      'สาธารณูปโภค', 'ค่าเดินทาง', 'Art&Design', 'นันทนาการ',
+      'ค่าวัสดุก่อสร้าง', 'ค่าแรงช่างรัตน์', 'ค่าแรงช่างอ้วน', 'ค่าแรงอื่นๆ/คอมมิชชั่น',
+      'เงินลงทุน', 'จ่ายค่าบัตรเครดิต', 'ค่าผ่อนรถ', 'ค่ามือถือ', 'ค่าเบี้ยประกัน'
+    ];
+    const OFFICIAL_SET = new Set(OFFICIAL_CATEGORIES);
     const EXTRA_CATEGORIES = ['รายรับทั่วไป', 'ยอดยกมา', 'โอนเงินระหว่างบัญชี'];
+    const BUSINESS_SET = new Set(GROUP_MAP.business.cats);
+
+    // UOB Credit Card Statement Snapshot (As of 03 Dec 2026 00:59)
+    const UOB_SNAPSHOT = {
+      cardName: 'UOB PRIVI MILES',
+      cardNumber: '4033-xxxx-xxxx-9685',
+      asOfIso: '2026-12-03 00:59:00',
+      asOfLabel: '03 Dec 2026 00:59',
+      amountUsed: 114232.46,
+      dueThisMonth: 111238.22,
+      limitLeft: 196387.00,
+      minPayment: 18937.18,
+      dueDate: '18 Dec 2026'
+    };
 
     const ACCOUNTS_CONFIG = [
       { id: 'KBank', label: 'KBank', sub: 'x5982', kind: 'cash' },
-      { id: 'SCB', label: 'SCB', sub: 'บัญชีออมทรัพย์', kind: 'cash' },
-      { id: 'เงินสด', label: 'เงินสด', sub: 'Cash', kind: 'cash' },
-      { id: 'UOB', label: 'UOB', sub: 'บัตรเครดิต x9685', kind: 'credit' }
+      { id: 'SCB', label: 'SCB', sub: 'Savings', kind: 'cash' },
+      { id: 'เงินสด', label: 'Cash', sub: 'Wallet', kind: 'cash' },
+      { id: 'UOB', label: 'UOB', sub: 'Credit x9685', kind: 'credit' }
     ];
 
-    const THAI_MONTHS = ['ม.ค.', 'ก.พ.', 'มี.ค.', 'เม.ย.', 'พ.ค.', 'มิ.ย.', 'ก.ค.', 'ส.ค.', 'ก.ย.', 'ต.ค.', 'พ.ย.', 'ธ.ค.'];
+    const ENG_MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
     const state = {
       pin: sessionStorage.getItem('raj_finance_pin') || '',
@@ -1373,7 +1434,7 @@
       showBusiness: true,
       filterType: 'all',
       filterBank: '',
-      filterCat: '',
+      filterGroup: '',
       search: '',
       editingRow: null,
       modalType: 'รายจ่าย',
@@ -1381,6 +1442,7 @@
     };
 
     const fmt = (n) => Number(n || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    const fmtBaht = (n) => `${fmt(n)} Baht`;
     const pad = (n) => String(n).padStart(2, '0');
     const getMonthKey = () => `${state.year}-${pad(state.month)}`;
 
@@ -1395,6 +1457,19 @@
     function isOpeningRow(r) { return r.Category === 'ยอดยกมา'; }
     function isTransferRow(r) { return r.Type === 'โอนระหว่างบัญชี' || r.Category === 'โอนเงินระหว่างบัญชี'; }
     function isBusinessRow(r) { return BUSINESS_SET.has(r.Category); }
+
+    // Map every transaction into one of the 6 unified color groups
+    function getRowGroup(r) {
+      if (isOpeningRow(r)) return { id: 'opening', label: 'Opening', color: '#C9BFAF' };
+      if (isTransferRow(r)) return { id: 'transfer', label: 'Transfer', color: '#8E7CC3' };
+      if (r.Type === 'รายรับ') return GROUP_MAP.income;
+      for (const g of GROUPS) {
+        if (g.id !== 'income' && g.cats.includes(r.Category)) return g;
+      }
+      // Default fallback for any uncategorized personal expense -> Lifestyle & Personal
+      return GROUP_MAP.lifestyle;
+    }
+
     function matchesScope(r) {
       if (isOpeningRow(r)) return true;
       const biz = isBusinessRow(r);
@@ -1402,10 +1477,12 @@
       if (!biz && !state.showPersonal) return false;
       return true;
     }
+
     function isUncatRow(r) {
-      if (isOpeningRow(r) || isTransferRow(r)) return false;
+      if (isOpeningRow(r) || isTransferRow(r) || r.Type === 'รายรับ') return false;
       return !OFFICIAL_SET.has(r.Category);
     }
+
     function extractTransferTarget(note) {
       const m = String(note || '').match(/\[(?:Transfer|โอน)\s*->\s*([^\]]+)\]/i);
       return m ? m[1].trim() : '';
@@ -1418,25 +1495,22 @@
         body: JSON.stringify({ pin: pinOverride || state.pin, action, data })
       });
       const json = await res.json().catch(() => ({ ok: false, error: 'bad_json' }));
-      if (!res.ok || !json.ok) {
-        throw new Error(json.error || `HTTP ${res.status}`);
-      }
+      if (!res.ok || !json.ok) throw new Error(json.error || `HTTP ${res.status}`);
       return json;
     }
 
-    // PIN Keypad Logic
+    // PIN Keypad
     function updatePinDots() {
-      const dots = document.querySelectorAll('#pinDots .pin-dot');
-      dots.forEach((d, i) => d.classList.toggle('filled', i < state.pinInput.length));
+      document.querySelectorAll('#pinDots .pin-dot').forEach((d, i) => d.classList.toggle('filled', i < state.pinInput.length));
     }
 
     async function submitPin() {
       const errEl = document.getElementById('pinErr');
       if (state.pinInput.length < 6) {
-        errEl.textContent = 'กรุณาใส่รหัสครบ 6 หลัก';
+        errEl.textContent = 'Enter 6-digit passcode';
         return;
       }
-      errEl.textContent = 'กำลังตรวจสอบ...';
+      errEl.textContent = 'Checking...';
       try {
         const res = await callApi('list', {}, state.pinInput);
         state.pin = state.pinInput;
@@ -1449,7 +1523,7 @@
         renderAll();
         updateSyncTimestamp();
       } catch (e) {
-        errEl.textContent = e.message === 'invalid_pin' ? 'รหัสผ่านไม่ถูกต้อง' : 'เชื่อมต่อ API ไม่สำเร็จ';
+        errEl.textContent = e.message === 'invalid_pin' ? 'Incorrect passcode' : 'Connection error';
         state.pinInput = '';
         updatePinDots();
       }
@@ -1463,14 +1537,10 @@
       if (state.pinInput.length >= 6) return;
       state.pinInput += k;
       updatePinDots();
-      if (state.pinInput.length === 6) {
-        await submitPin();
-      }
+      if (state.pinInput.length === 6) await submitPin();
     }
 
-    document.querySelectorAll('.key-btn').forEach(btn => {
-      btn.addEventListener('click', () => handlePinKey(btn.dataset.k));
-    });
+    document.querySelectorAll('.key-btn').forEach(btn => btn.addEventListener('click', () => handlePinKey(btn.dataset.k)));
     document.addEventListener('keydown', (e) => {
       if (!document.getElementById('pinScreen').classList.contains('hidden')) {
         if (/^[0-9]$/.test(e.key)) handlePinKey(e.key);
@@ -1481,7 +1551,7 @@
 
     function updateSyncTimestamp() {
       const d = new Date();
-      document.getElementById('syncStatus').textContent = `อัปเดต ${pad(d.getHours())}:${pad(d.getMinutes())} น.`;
+      document.getElementById('syncStatus').textContent = `Updated ${pad(d.getHours())}:${pad(d.getMinutes())}`;
     }
 
     async function fetchRows(silent = false) {
@@ -1492,14 +1562,14 @@
         state.rows = res.rows || [];
         renderAll();
         updateSyncTimestamp();
-        if (!silent) showToast('อัปเดตข้อมูลล่าสุดแล้ว');
+        if (!silent) showToast('Synced latest data');
       } catch (e) {
         if (e.message === 'invalid_pin') {
           sessionStorage.removeItem('raj_finance_pin');
           state.pin = '';
           document.getElementById('pinScreen').classList.remove('hidden');
         } else {
-          showToast('โหลดข้อมูลไม่สำเร็จ: ' + e.message, true);
+          showToast('Sync failed: ' + e.message, true);
         }
       } finally {
         btn.classList.remove('spinning');
@@ -1568,46 +1638,42 @@
     }
 
     function renderAll() {
-      const buddhistYear = state.year + 543;
       document.getElementById('monthLabel').textContent =
-        state.period === 'year' ? `ปี ${buddhistYear}` : `${THAI_MONTHS[state.month - 1]} ${String(buddhistYear).slice(-2)}`;
+        state.period === 'year' ? `${state.year}` : `${ENG_MONTHS[state.month - 1]} ${state.year}`;
       document.getElementById('monthNav').style.visibility = state.period === 'all' ? 'hidden' : 'visible';
       document.getElementById('periodSub').textContent =
-        state.period === 'month' ? `${THAI_MONTHS[state.month - 1]} ${buddhistYear}` :
-        state.period === 'year' ? `ภาพรวมปี ${buddhistYear}` : 'ข้อมูลทั้งหมด';
-
-      const scopeText =
-        state.showPersonal && state.showBusiness ? 'Personal + Business' :
-        state.showPersonal ? 'Personal เท่านั้น' :
-        state.showBusiness ? 'Business เท่านั้น' : 'ไม่ได้เลือกหมวด';
-      document.getElementById('kpiScopeLabel').textContent = `สุทธิประจำช่วงเวลา (${scopeText})`;
+        state.period === 'month' ? `${ENG_MONTHS[state.month - 1]} ${state.year}` :
+        state.period === 'year' ? `Year ${state.year}` : 'All Time';
 
       const periodRows = getPeriodRows();
       const accounts = computeAccounts();
 
       let inTotal = 0, inCnt = 0, outTotal = 0, outCnt = 0;
-      const catTotals = {};
+      const groupTotals = Object.fromEntries(GROUPS.map(g => [g.id, 0]));
+
       for (const r of periodRows) {
         if (isOpeningRow(r) || isTransferRow(r)) continue;
         const amt = Number(r.Amount) || 0;
+        const grp = getRowGroup(r);
+        if (groupTotals[grp.id] !== undefined) groupTotals[grp.id] += amt;
+
         if (r.Type === 'รายรับ') { inTotal += amt; inCnt++; }
-        else if (r.Type === 'รายจ่าย') {
-          outTotal += amt; outCnt++;
-          const c = r.Category || 'ไม่ระบุหมวด';
-          catTotals[c] = (catTotals[c] || 0) + amt;
-        }
+        else if (r.Type === 'รายจ่าย') { outTotal += amt; outCnt++; }
       }
+
+      document.getElementById('overviewIncomeLine').textContent = `Income : ${fmtBaht(inTotal)}`;
+
       const net = inTotal - outTotal;
       const netEl = document.getElementById('kpiNet');
-      netEl.textContent = `${net >= 0 ? '+' : '-'}฿${fmt(Math.abs(net))}`;
-      netEl.className = 'kpi-net-val serif-num ' + (net >= 0 ? 'pos' : 'neg');
+      netEl.textContent = `${net >= 0 ? '+' : '-'}${fmtBaht(Math.abs(net))}`;
+      netEl.className = 'kpi-net-val num ' + (net >= 0 ? 'pos' : 'neg');
 
       const totalCash = accounts.filter(a => a.kind === 'cash').reduce((s, a) => s + a.balance, 0);
-      document.getElementById('kpiTotalCash').textContent = `฿${fmt(totalCash)}`;
-      document.getElementById('kpiIn').textContent = fmt(inTotal);
-      document.getElementById('kpiInCnt').textContent = `${inCnt} รายการ`;
-      document.getElementById('kpiOut').textContent = fmt(outTotal);
-      document.getElementById('kpiOutCnt').textContent = `${outCnt} รายการ`;
+      document.getElementById('kpiTotalCash').textContent = fmtBaht(totalCash);
+      document.getElementById('kpiIn').textContent = fmtBaht(inTotal);
+      document.getElementById('kpiInCnt').textContent = `${inCnt} items`;
+      document.getElementById('kpiOut').textContent = fmtBaht(outTotal);
+      document.getElementById('kpiOutCnt').textContent = `${outCnt} items`;
 
       const uncatCount = periodRows.filter(isUncatRow).length;
       document.getElementById('uncatBadge').textContent = uncatCount;
@@ -1618,8 +1684,8 @@
       const bannerSlot = document.getElementById('triageBannerSlot');
       bannerSlot.innerHTML = uncatCount > 0
         ? `<div class="triage-banner" id="triageBannerBtn">
-             <span class="tb-txt">มี ${uncatCount} รายการรอเลือกหมวดหมู่ใหม่</span>
-             <span class="tb-btn">จัดหมวดเลย</span>
+             <span class="tb-txt">${uncatCount} uncategorized transactions</span>
+             <span class="tb-btn">Review</span>
            </div>`
         : '';
       const tbBtn = document.getElementById('triageBannerBtn');
@@ -1632,47 +1698,85 @@
         };
       }
 
+      // Render Hero Donut Chart (Expense/Saving 5 groups only; Income shown as green subline above)
+      renderHeroDonut(groupTotals, outTotal);
+
+      // Compute UOB live delta after statement snapshot (2026-12-03 00:59:00)
+      let uobDelta = 0;
+      for (const r of state.rows) {
+        const ts = `${r.Date || ''} ${r.Time || '00:00:00'}`;
+        if (ts <= UOB_SNAPSHOT.asOfIso) continue;
+        const amt = Number(r.Amount) || 0;
+        if (r.Bank === 'UOB' && !isTransferRow(r)) {
+          if (r.Type === 'รายจ่าย') uobDelta += amt;
+          else if (r.Type === 'รายรับ') uobDelta -= amt;
+        } else if (isTransferRow(r) && extractTransferTarget(r.Note) === 'UOB') {
+          uobDelta -= amt;
+        }
+      }
+      const uobAmountUsed = UOB_SNAPSHOT.amountUsed + uobDelta;
+      const uobLimitLeft = UOB_SNAPSHOT.limitLeft - uobDelta;
+
+      // Render Accounts
       const cashAccts = accounts.filter(a => a.kind === 'cash');
-      const creditAccts = accounts.filter(a => a.kind === 'credit');
-      const totalCredit = creditAccts.reduce((s, a) => s + a.balance, 0);
 
       const acctHtml = `
         <div class="acct-group-lbl">
-          <span>เงินสด / บัญชีธนาคาร</span>
-          <span class="group-total num">฿${fmt(totalCash)}</span>
+          <span>Cash & Bank Accounts</span>
+          <span class="group-total num">${fmtBaht(totalCash)}</span>
         </div>
         <div class="acct-grid">
           ${cashAccts.map(a => `
             <div class="acct-card ${state.filterBank === a.id ? 'active-filter' : ''}" data-bank="${a.id}">
               <div class="acct-top">
                 <span class="acct-name">${a.label}</span>
-                <span class="acct-tag">${a.sub || 'บัญชี'}</span>
+                <span class="acct-tag">${a.sub || 'Bank'}</span>
               </div>
-              <div class="acct-bal num">฿${fmt(a.balance)}</div>
-              <div class="acct-meta num">จ่ายช่วงนี้ ${fmt(a.periodExpense)}</div>
+              <div class="acct-bal num">${fmtBaht(a.balance)}</div>
+              <div class="acct-meta num">Spent ${fmtBaht(a.periodExpense)}</div>
             </div>
           `).join('')}
         </div>
         <div class="acct-group-lbl" style="margin-top:12px">
-          <span>บัตรเครดิต (แยกจากเงินสด)</span>
-          <span class="group-total num" style="color:var(--purple-hover)">฿${fmt(totalCredit)}</span>
+          <span>Credit Cards</span>
+          <span class="group-total num" style="color:var(--purple-hover)">${fmtBaht(uobAmountUsed)}</span>
         </div>
-        <div class="acct-grid">
-          ${creditAccts.map(a => `
-            <div class="acct-card credit ${state.filterBank === a.id ? 'active-filter' : ''}" data-bank="${a.id}">
-              <div class="acct-top">
-                <span class="acct-name">${a.label}</span>
-                <span class="acct-tag">${a.sub || 'Credit'}</span>
-              </div>
-              <div class="acct-bal num">฿${fmt(a.balance)}</div>
-              <div class="acct-meta num">รูดช่วงนี้ ${fmt(a.periodExpense)}</div>
+        <div class="cc-card ${state.filterBank === 'UOB' ? 'active-filter' : ''}" data-bank="UOB">
+          <div class="cc-head">
+            <span class="cc-title">${UOB_SNAPSHOT.cardName}</span>
+            <span class="cc-num-tag">${UOB_SNAPSHOT.cardNumber}</span>
+          </div>
+          <div class="cc-grid">
+            <div class="cc-metric">
+              <div class="cc-lbl">Amount Used</div>
+              <div class="cc-val highlight num">${fmtBaht(uobAmountUsed)}</div>
             </div>
-          `).join('')}
+            <div class="cc-metric">
+              <div class="cc-lbl">Limit Left</div>
+              <div class="cc-val num">${fmtBaht(uobLimitLeft)}</div>
+            </div>
+            <div class="cc-metric">
+              <div class="cc-lbl">Due This Month</div>
+              <div class="cc-val num">${fmtBaht(UOB_SNAPSHOT.dueThisMonth)}</div>
+            </div>
+            <div class="cc-metric">
+              <div class="cc-lbl">Min. Payment</div>
+              <div class="cc-val num">${fmtBaht(UOB_SNAPSHOT.minPayment)}</div>
+            </div>
+            <div class="cc-metric">
+              <div class="cc-lbl">Due Date</div>
+              <div class="cc-val due num">${UOB_SNAPSHOT.dueDate}</div>
+            </div>
+          </div>
+          <div class="cc-foot">
+            <span>Statement as of ${UOB_SNAPSHOT.asOfLabel}</span>
+            <span>Tap to filter UOB</span>
+          </div>
         </div>
       `;
       document.getElementById('accountsContainer').innerHTML = acctHtml;
       document.getElementById('accountsMobileContainer').innerHTML = acctHtml;
-      document.querySelectorAll('.acct-card').forEach(el => {
+      document.querySelectorAll('.acct-card, .cc-card').forEach(el => {
         el.onclick = () => {
           const b = el.dataset.bank;
           state.filterBank = state.filterBank === b ? '' : b;
@@ -1684,67 +1788,64 @@
         };
       });
 
-      renderDonut(catTotals, outTotal);
       renderTransactions(periodRows);
       syncFilterChips();
     }
 
-    function renderDonut(catTotals, totalOut) {
+    function renderHeroDonut(groupTotals, totalOut) {
       const box = document.getElementById('donutContainer');
-      const entries = Object.entries(catTotals).sort((a, b) => b[1] - a[1]);
-      if (!entries.length || totalOut <= 0) {
-        box.innerHTML = `<div class="empty-state">ยังไม่มีรายจ่ายในช่วงเวลานี้</div>`;
-        return;
-      }
-
-      const r = 44, circ = 2 * Math.PI * r;
+      const expenseGroups = GROUPS.filter(g => g.id !== 'income');
+      const r = 74, circ = 2 * Math.PI * r;
       let offset = 0;
-      const slices = entries.map(([cat, val]) => {
-        const pct = val / totalOut;
-        const len = pct * circ;
-        const color = CAT_COLOR[cat] || '#A69E95';
-        const s = `<circle cx="58" cy="58" r="${r}" fill="none" stroke="${color}" stroke-width="16" stroke-dasharray="${len} ${circ - len}" stroke-dashoffset="${-offset}" />`;
-        offset += len;
-        return s;
-      }).join('');
 
-      const topList = entries.slice(0, 7).map(([cat, val]) => {
-        const pct = Math.round((val / totalOut) * 100);
-        const color = CAT_COLOR[cat] || '#A69E95';
+      const slices = totalOut > 0
+        ? expenseGroups.filter(g => groupTotals[g.id] > 0).map(g => {
+            const pct = groupTotals[g.id] / totalOut;
+            const len = pct * circ;
+            const s = `<circle cx="98" cy="98" r="${r}" fill="none" stroke="${g.color}" stroke-width="24" stroke-dasharray="${len} ${circ - len}" stroke-dashoffset="${-offset}" />`;
+            offset += len;
+            return s;
+          }).join('')
+        : '';
+
+      const legendHtml = expenseGroups.map(g => {
+        const val = groupTotals[g.id] || 0;
+        const pct = totalOut > 0 ? Math.round((val / totalOut) * 100) : 0;
         return `
-          <div class="cat-leg-row ${state.filterCat === cat ? 'active-filter' : ''}" data-cat="${cat}">
-            <div class="cat-leg-left">
-              <span class="cat-dot" style="background:${color}"></span>
-              <span class="cat-leg-name">${cat}</span>
+          <div class="grp-leg-row ${state.filterGroup === g.id ? 'active-filter' : ''}" data-grp="${g.id}">
+            <div class="grp-leg-left">
+              <span class="grp-dot" style="background:${g.color}"></span>
+              <span class="grp-leg-name">${g.label}</span>
             </div>
-            <div class="cat-leg-right">
-              <span class="cat-leg-amt num">${fmt(val)}</span>
-              <span class="cat-leg-pct num">${pct}%</span>
+            <div class="grp-leg-right">
+              <span class="grp-leg-amt num">${fmtBaht(val)}</span>
+              <span class="grp-leg-pct num">${pct}%</span>
             </div>
           </div>
         `;
       }).join('');
 
       box.innerHTML = `
-        <div class="donut-wrap">
-          <div class="donut-svg-box">
-            <svg viewBox="0 0 116 116" width="116" height="116" style="transform:rotate(-90deg)">
-              <circle cx="58" cy="58" r="${r}" fill="none" stroke="#EDE7DC" stroke-width="16" />
+        <div class="hero-donut-wrap">
+          <div class="hero-donut-svg-box">
+            <svg viewBox="0 0 196 196" width="196" height="196" style="transform:rotate(-90deg)">
+              <circle cx="98" cy="98" r="${r}" fill="none" stroke="#E8F0EC" stroke-width="24" />
               ${slices}
             </svg>
-            <div class="donut-center">
-              <span class="dc-lbl">รายจ่ายรวม</span>
-              <span class="dc-val num">฿${fmt(totalOut)}</span>
+            <div class="hero-donut-center">
+              <span class="dc-lbl">Total Expense</span>
+              <span class="dc-val num">${fmt(totalOut)}</span>
+              <span class="dc-unit">Baht</span>
             </div>
           </div>
-          <div class="cat-legend">${topList}</div>
+          <div class="group-legend-grid">${legendHtml}</div>
         </div>
       `;
 
-      box.querySelectorAll('.cat-leg-row').forEach(el => {
+      box.querySelectorAll('.grp-leg-row').forEach(el => {
         el.onclick = () => {
-          const c = el.dataset.cat;
-          state.filterCat = state.filterCat === c ? '' : c;
+          const gid = el.dataset.grp;
+          state.filterGroup = state.filterGroup === gid ? '' : gid;
           if (window.innerWidth < 640) {
             document.getElementById('appFrame').dataset.tab = 'transactions';
             syncTabUI();
@@ -1757,14 +1858,14 @@
     function renderTransactions(periodRows) {
       const tagBar = document.getElementById('activeTagBar');
       const tags = [];
-      if (state.filterBank) tags.push(`<span class="active-tag" data-clear="bank">บัญชี: ${state.filterBank} ✕</span>`);
-      if (state.filterCat) tags.push(`<span class="active-tag" data-clear="cat">หมวด: ${state.filterCat} ✕</span>`);
+      if (state.filterBank) tags.push(`<span class="active-tag" data-clear="bank">Account: ${state.filterBank} ✕</span>`);
+      if (state.filterGroup) tags.push(`<span class="active-tag" data-clear="grp">Group: ${GROUP_MAP[state.filterGroup]?.label || state.filterGroup} ✕</span>`);
       tagBar.style.display = tags.length ? 'flex' : 'none';
       tagBar.innerHTML = tags.join('');
       tagBar.querySelectorAll('.active-tag').forEach(el => {
         el.onclick = () => {
           if (el.dataset.clear === 'bank') state.filterBank = '';
-          if (el.dataset.clear === 'cat') state.filterCat = '';
+          if (el.dataset.clear === 'grp') state.filterGroup = '';
           renderAll();
         };
       });
@@ -1776,7 +1877,7 @@
         if (state.filterType === 'รายรับ' && (r.Type !== 'รายรับ' || isOpeningRow(r) || isTransferRow(r))) return false;
         if (state.filterType === 'โอนระหว่างบัญชี' && !isTransferRow(r)) return false;
         if (state.filterBank && r.Bank !== state.filterBank) return false;
-        if (state.filterCat && r.Category !== state.filterCat) return false;
+        if (state.filterGroup && getRowGroup(r).id !== state.filterGroup) return false;
         if (q) {
           const hay = `${r.Shop_Note} ${r.Note} ${r.Bank} ${r.Category} ${r.Amount} ${r.Date} ${r.Account}`.toLowerCase();
           if (!hay.includes(q)) return false;
@@ -1788,39 +1889,34 @@
 
       const container = document.getElementById('txListContainer');
       if (!filtered.length) {
-        container.innerHTML = `<div class="empty-state">ไม่พบรายการที่ตรงเงื่อนไข</div>`;
+        container.innerHTML = `<div class="empty-state">No matching transactions</div>`;
         return;
       }
 
       const groups = {};
       for (const r of filtered) {
-        const d = r.Date || 'ไม่ระบุวันที่';
+        const d = r.Date || 'No Date';
         if (!groups[d]) groups[d] = [];
         groups[d].push(r);
       }
 
       const catOptsHtml = (current) => {
         const opts = [];
-        if (current && !OFFICIAL_SET.has(current)) {
-          opts.push(`<option value="${current}" selected>${current}</option>`);
-        }
-        OFFICIAL_CATEGORIES.forEach(c => {
-          opts.push(`<option value="${c.name}" ${c.name === current ? 'selected' : ''}>${c.name}</option>`);
-        });
+        if (current && !OFFICIAL_SET.has(current)) opts.push(`<option value="${current}" selected>${current}</option>`);
+        OFFICIAL_CATEGORIES.forEach(c => opts.push(`<option value="${c}" ${c === current ? 'selected' : ''}>${c}</option>`));
         return opts.join('');
       };
 
       container.innerHTML = Object.entries(groups).map(([dateStr, items]) => {
         let dayLabel = dateStr;
         const m = dateStr.match(/^(\d{4})-(\d{2})-(\d{2})$/);
-        if (m) dayLabel = `${parseInt(m[3], 10)} ${THAI_MONTHS[parseInt(m[2], 10) - 1]} ${parseInt(m[1], 10) + 543}`;
+        if (m) dayLabel = `${parseInt(m[3], 10)} ${ENG_MONTHS[parseInt(m[2], 10) - 1]} ${m[1]}`;
 
         const rowsHtml = items.map(r => {
           const opening = isOpeningRow(r);
           const transfer = isTransferRow(r);
           const uncat = isUncatRow(r);
-          const biz = isBusinessRow(r);
-          const barColor = opening ? '#C9BFAF' : transfer ? '#8E7CC3' : (CAT_COLOR[r.Category] || '#A6492A');
+          const grp = getRowGroup(r);
           const amtClass = opening ? 'opening' : transfer ? 'transfer' : (r.Type === 'รายรับ' ? 'income' : 'expense');
           const sign = transfer ? '⇄ ' : (r.Type === 'รายรับ' ? '+' : '-');
           const primaryTitle = r.Note || r.Shop_Note || r.Category || r.Type;
@@ -1829,16 +1925,16 @@
 
           return `
             <div class="tx-row" data-row="${r.row_number}">
-              <div class="tx-cat-bar" style="background:${barColor}"></div>
+              <div class="tx-cat-bar" style="background:${grp.color}"></div>
               <div class="tx-main">
                 <div class="tx-top">
                   <span class="tx-note">${escapeHtml(primaryTitle)}</span>
-                  <span class="tx-amt num ${amtClass}">${sign}${fmt(r.Amount)}</span>
+                  <span class="tx-amt num ${amtClass}">${sign}${fmtBaht(r.Amount)}</span>
                 </div>
                 <div class="tx-bottom">
                   <div class="tx-meta">
                     <span class="bank-pill">${escapeHtml(r.Bank || 'Other')}</span>
-                    ${biz ? `<span class="biz-pill">Business</span>` : ''}
+                    <span class="grp-pill" style="background:${grp.color};color:${grp.text || '#FFFFFF'}">${escapeHtml(grp.label)}</span>
                     <span>${timeShort}</span>
                   </div>
                 </div>
@@ -1858,7 +1954,7 @@
         return `
           <div class="date-group-head">
             <span>${dayLabel}</span>
-            <span>${items.length} รายการ</span>
+            <span>${items.length} items</span>
           </div>
           ${rowsHtml}
         `;
@@ -1876,10 +1972,10 @@
           try {
             await callApi('update', { ...row, Category: newCat });
             row.Category = newCat;
-            showToast(`เปลี่ยนหมวดเป็น "${newCat}" แล้ว`);
+            showToast(`Category updated to "${newCat}"`);
             renderAll();
           } catch (err) {
-            showToast('อัปเดตไม่สำเร็จ: ' + err.message, true);
+            showToast('Update failed: ' + err.message, true);
             sel.disabled = false;
           }
         });
@@ -1901,7 +1997,7 @@
     // Modal Logic
     function populateModalCategories(selected = '') {
       const sel = document.getElementById('fCategory');
-      const all = [...OFFICIAL_CATEGORIES.map(c => c.name), ...EXTRA_CATEGORIES];
+      const all = [...OFFICIAL_CATEGORIES, ...EXTRA_CATEGORIES];
       if (selected && !all.includes(selected)) all.unshift(selected);
       sel.innerHTML = all.map(c => `<option value="${c}" ${c === selected ? 'selected' : ''}>${c}</option>`).join('');
     }
@@ -1912,13 +2008,13 @@
       const isTransfer = type === 'โอนระหว่างบัญชี';
       document.getElementById('fToBankWrap').style.display = isTransfer ? 'flex' : 'none';
       document.getElementById('fCatWrap').style.display = isTransfer ? 'none' : 'flex';
-      document.getElementById('fBankLabel').textContent = isTransfer ? 'โอนออกจากบัญชี' : 'บัญชี / บัตร';
+      document.getElementById('fBankLabel').textContent = isTransfer ? 'From Account' : 'Account / Card';
     }
 
     function openModal(row = null) {
       state.editingRow = row;
       const now = new Date();
-      document.getElementById('modalTitle').textContent = row ? `แก้ไขรายการ (แถว ${row.row_number})` : 'เพิ่มรายการใหม่';
+      document.getElementById('modalTitle').textContent = row ? `Edit Transaction (Row ${row.row_number})` : 'Add Transaction';
       document.getElementById('deleteBtn').style.display = row ? 'block' : 'none';
 
       const initType = row ? (isTransferRow(row) ? 'โอนระหว่างบัญชี' : (row.Type || 'รายจ่าย')) : 'รายจ่าย';
@@ -1936,25 +2032,16 @@
       document.getElementById('txModal').classList.add('open');
     }
 
-    function closeModal() {
-      document.getElementById('txModal').classList.remove('open');
-    }
+    function closeModal() { document.getElementById('txModal').classList.remove('open'); }
 
-    document.querySelectorAll('#typeTabs .type-tab').forEach(b => {
-      b.addEventListener('click', () => setModalType(b.dataset.type));
-    });
+    document.querySelectorAll('#typeTabs .type-tab').forEach(b => b.addEventListener('click', () => setModalType(b.dataset.type)));
     document.getElementById('topAddBtn').addEventListener('click', () => openModal(null));
     document.getElementById('closeModal').addEventListener('click', closeModal);
-    document.getElementById('txModal').addEventListener('click', (e) => {
-      if (e.target.id === 'txModal') closeModal();
-    });
+    document.getElementById('txModal').addEventListener('click', (e) => { if (e.target.id === 'txModal') closeModal(); });
 
     document.getElementById('saveBtn').addEventListener('click', async () => {
       const amt = parseFloat(document.getElementById('fAmount').value);
-      if (Number.isNaN(amt) || amt <= 0) {
-        showToast('กรุณากรอกจำนวนเงินให้ถูกต้อง', true);
-        return;
-      }
+      if (Number.isNaN(amt) || amt <= 0) { showToast('Please enter a valid amount', true); return; }
       const bank = document.getElementById('fBank').value;
       const toBank = document.getElementById('fToBank').value;
       const dateStr = document.getElementById('fDate').value;
@@ -1966,7 +2053,7 @@
       if (state.modalType === 'โอนระหว่างบัญชี') {
         category = 'โอนเงินระหว่างบัญชี';
         const tag = `[Transfer -> ${toBank}]`;
-        if (!note.includes('[Transfer ->')) note = note ? `${tag} ${note}` : `${tag} โอนจาก ${bank} ไป ${toBank}`;
+        if (!note.includes('[Transfer ->')) note = note ? `${tag} ${note}` : `${tag} Transfer ${bank} to ${toBank}`;
       }
 
       const acctMap = { KBank: 'x5982', UOB: 'x9685', SCB: '', 'เงินสด': '' };
@@ -1988,43 +2075,42 @@
 
       const btn = document.getElementById('saveBtn');
       btn.disabled = true;
-      btn.textContent = 'กำลังบันทึก...';
+      btn.textContent = 'Saving...';
       try {
         if (state.editingRow) {
           await callApi('update', { ...payload, row_number: state.editingRow.row_number });
-          showToast('อัปเดตรายการใน Google Sheets แล้ว');
+          showToast('Transaction updated');
         } else {
           await callApi('create', payload);
-          showToast('เพิ่มรายการลง Google Sheets แล้ว');
+          showToast('Transaction added');
         }
         closeModal();
         await fetchRows(true);
       } catch (e) {
-        showToast('บันทึกไม่สำเร็จ: ' + e.message, true);
+        showToast('Save failed: ' + e.message, true);
       } finally {
         btn.disabled = false;
-        btn.textContent = 'บันทึกลง Google Sheets';
+        btn.textContent = 'Save Transaction';
       }
     });
 
     document.getElementById('deleteBtn').addEventListener('click', async () => {
       if (!state.editingRow) return;
-      if (!confirm(`ยืนยันลบรายการ "${state.editingRow.Shop_Note || state.editingRow.Note || state.editingRow.Category}" จำนวน ${fmt(state.editingRow.Amount)} บาท?`)) return;
+      if (!confirm(`Delete "${state.editingRow.Shop_Note || state.editingRow.Note || state.editingRow.Category}" (${fmtBaht(state.editingRow.Amount)})?`)) return;
       const btn = document.getElementById('deleteBtn');
       btn.disabled = true;
       try {
         await callApi('delete', { row_number: state.editingRow.row_number });
-        showToast('ลบรายการออกจาก Google Sheets แล้ว');
+        showToast('Transaction deleted');
         closeModal();
         await fetchRows(true);
       } catch (e) {
-        showToast('ลบไม่สำเร็จ: ' + e.message, true);
+        showToast('Delete failed: ' + e.message, true);
       } finally {
         btn.disabled = false;
       }
     });
 
-    // Navigation & Filters
     function syncTabUI() {
       const cur = document.getElementById('appFrame').dataset.tab;
       document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.go === cur));
@@ -2048,37 +2134,22 @@
       });
     });
 
-    document.getElementById('chkPersonal').addEventListener('change', (e) => {
-      state.showPersonal = e.target.checked;
-      renderAll();
-    });
-    document.getElementById('chkBusiness').addEventListener('change', (e) => {
-      state.showBusiness = e.target.checked;
-      renderAll();
-    });
+    document.getElementById('chkPersonal').addEventListener('change', (e) => { state.showPersonal = e.target.checked; renderAll(); });
+    document.getElementById('chkBusiness').addEventListener('change', (e) => { state.showBusiness = e.target.checked; renderAll(); });
 
     document.getElementById('prevMonth').addEventListener('click', () => {
       if (state.period === 'year') state.year--;
-      else {
-        state.month--;
-        if (state.month < 1) { state.month = 12; state.year--; }
-      }
+      else { state.month--; if (state.month < 1) { state.month = 12; state.year--; } }
       renderAll();
     });
     document.getElementById('nextMonth').addEventListener('click', () => {
       if (state.period === 'year') state.year++;
-      else {
-        state.month++;
-        if (state.month > 12) { state.month = 1; state.year++; }
-      }
+      else { state.month++; if (state.month > 12) { state.month = 1; state.year++; } }
       renderAll();
     });
 
     document.querySelectorAll('#filterChips .chip').forEach(c => {
-      c.addEventListener('click', () => {
-        state.filterType = c.dataset.filter;
-        renderAll();
-      });
+      c.addEventListener('click', () => { state.filterType = c.dataset.filter; renderAll(); });
     });
 
     document.getElementById('searchInput').addEventListener('input', (e) => {
