@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <rect width="512" height="512" rx="112" fill="#F7F3EC"/>
+  <rect x="44" y="44" width="424" height="424" rx="84" fill="#FFFFFF" stroke="#E8E1D6" stroke-width="10"/>
+  <circle cx="256" cy="212" r="88" fill="#F1E0D5"/>
+  <path d="M256 146v132M216 184c0-18 18-30 40-30s40 12 40 28c0 18-16 24-40 30s-40 14-40 32c0 18 18 30 40 30s40-12 40-30" fill="none" stroke="#A6492A" stroke-width="20" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="256" y="388" text-anchor="middle" font-family="Georgia, serif" font-weight="700" font-size="64" fill="#8E7CC3" letter-spacing="4">RAJ</text>
+</svg>

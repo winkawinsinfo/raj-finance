@@ -1,0 +1,2063 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#F7F3EC" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="./icon.svg" />
+  <title>RAJ Finance — Personal Dashboard</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;500;600;700&family=Sarabun:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #F7F3EC;
+      --surface: #FFFFFF;
+      --ink: #2B2723;
+      --ink-soft: #7A736A;
+      --line: #E8E1D6;
+      --accent: #A6492A;
+      --accent-soft: #F1E0D5;
+      --accent-ink: #7A4326;
+      --purple: #8E7CC3;
+      --purple-hover: #7B68B0;
+      --purple-mid: #B4A7D6;
+      --purple-soft: #EDE7F6;
+      --purple-hover-soft: #E0D7F0;
+      --danger: #B6492A;
+      --error-bg: #9C3B22;
+      --income: #3F8E8A;
+      --income-soft: #E6F2F1;
+      --outer-bg: #DCD5C7;
+      --dashed: #C9BFAF;
+      --radius: 14px;
+      --font-ui: 'Noto Sans Thai', 'Leelawadee UI', 'Sukhumvit Set', 'Segoe UI', Tahoma, sans-serif;
+      --font-num: 'Sarabun', 'Leelawadee UI', 'Sukhumvit Set', Tahoma, sans-serif;
+      --font-serif: Georgia, 'Times New Roman', serif;
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+      --header-h: 48px;
+      --tabbar-h: 58px;
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      height: 100%;
+      background: var(--outer-bg);
+      color: var(--ink);
+      font-family: var(--font-ui);
+      font-size: 13.5px;
+      line-height: 1.45;
+      overflow: hidden;
+    }
+
+    .num {
+      font-family: var(--font-num);
+      font-variant-numeric: tabular-nums;
+    }
+    .serif-num {
+      font-family: var(--font-serif);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* App Shell — designed for Samsung Z Fold8 Cover (<640px) & Unfolded (>=640px) + browser top bar */
+    .app-frame {
+      display: flex;
+      flex-direction: column;
+      height: 100dvh;
+      max-width: 1180px;
+      margin: 0 auto;
+      background: var(--bg);
+      position: relative;
+      overflow: hidden;
+    }
+
+    @media (min-width: 1181px) {
+      .app-frame {
+        box-shadow: 0 0 0 1px var(--line), 0 12px 40px rgba(43, 39, 35, 0.12);
+      }
+    }
+
+    /* Compact Sticky Header — thin to leave room for mobile browser address bar */
+    .app-header {
+      flex: 0 0 auto;
+      padding: calc(6px + var(--safe-top)) 12px 6px;
+      min-height: calc(var(--header-h) + var(--safe-top));
+      background: var(--surface);
+      border-bottom: 1px solid var(--line);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      z-index: 20;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+    .brand-badge {
+      width: 30px;
+      height: 30px;
+      border-radius: 9px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-family: var(--font-serif);
+      font-weight: 700;
+      font-size: 13px;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      border: 1px solid #E5CFC1;
+    }
+    .brand-text { min-width: 0; }
+    .brand-text h1 {
+      margin: 0;
+      font-size: 15px;
+      font-weight: 700;
+      line-height: 1.15;
+      color: var(--ink);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .brand-text .sub {
+      font-size: 10.5px;
+      color: var(--ink-soft);
+      line-height: 1.1;
+      display: block;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .month-nav {
+      display: flex;
+      align-items: center;
+      background: var(--bg);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 2px;
+      gap: 2px;
+    }
+    .month-nav button {
+      border: none;
+      background: transparent;
+      color: var(--ink);
+      width: 26px;
+      height: 26px;
+      border-radius: 7px;
+      cursor: pointer;
+      font-size: 13px;
+      font-weight: 700;
+      display: grid;
+      place-items: center;
+    }
+    .month-nav button:active { background: var(--line); }
+    .month-label {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--ink);
+      padding: 0 6px;
+      white-space: nowrap;
+    }
+
+    .icon-btn-sm {
+      width: 32px;
+      height: 32px;
+      border-radius: 10px;
+      border: 1px solid var(--line);
+      background: var(--bg);
+      color: var(--ink-soft);
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      font-size: 14px;
+      transition: background 0.15s, color 0.15s;
+    }
+    .icon-btn-sm:hover { background: var(--line); color: var(--ink); }
+    .icon-btn-sm.spinning { animation: spin 0.8s linear infinite; color: var(--purple); }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* Period Mode Toggle Bar */
+    .period-strip {
+      flex: 0 0 auto;
+      padding: 6px 12px;
+      background: var(--bg);
+      border-bottom: 1px solid var(--line);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .mode-toggle {
+      display: inline-flex;
+      background: var(--purple-soft);
+      padding: 3px;
+      border-radius: 10px;
+      gap: 2px;
+    }
+    .mode-pill {
+      border: none;
+      background: transparent;
+      color: var(--purple);
+      font-family: var(--font-ui);
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: background 0.15s, color 0.15s;
+    }
+    .mode-pill:hover { background: var(--purple-hover-soft); }
+    .mode-pill.active {
+      background: var(--purple);
+      color: #FFFFFF;
+    }
+    .sync-status {
+      font-size: 11px;
+      color: var(--ink-soft);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* Main Scrollable Area */
+    .main-layout {
+      flex: 1 1 auto;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .pane {
+      flex: 1 1 auto;
+      min-height: 0;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      padding: 12px 12px calc(76px + var(--safe-bottom));
+    }
+
+    .pane::-webkit-scrollbar { width: 5px; }
+    .pane::-webkit-scrollbar-thumb { background: var(--dashed); border-radius: 99px; }
+
+    /* Cover Screen Tabs (<640px) */
+    .pane-overview, .pane-transactions, .pane-accounts { display: none; }
+    .app-frame[data-tab="overview"] .pane-overview { display: block; }
+    .app-frame[data-tab="transactions"] .pane-transactions { display: block; }
+    .app-frame[data-tab="accounts"] .pane-accounts { display: block; }
+
+    /* Unfolded Main Screen (>=640px) — 2-Column Adaptive Split View */
+    @media (min-width: 640px) {
+      .main-layout {
+        flex-direction: row;
+        gap: 0;
+      }
+      .pane {
+        padding: 14px 14px 80px;
+      }
+      .pane-overview {
+        display: block !important;
+        flex: 0 0 46%;
+        max-width: 480px;
+        border-right: 1px solid var(--line);
+      }
+      .pane-transactions {
+        display: block !important;
+        flex: 1 1 54%;
+      }
+      .pane-accounts {
+        display: none !important;
+      }
+      .bottom-tabbar {
+        display: none !important;
+      }
+      .fab-add {
+        bottom: 18px !important;
+        right: 18px !important;
+      }
+    }
+
+    /* Cards & Sections */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 12px 14px;
+      margin-bottom: 10px;
+    }
+    .card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+      gap: 8px;
+    }
+    .card-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--ink);
+      margin: 0;
+    }
+    .card-sub {
+      font-size: 11px;
+      color: var(--ink-soft);
+    }
+
+    /* KPI Hero Grid */
+    .kpi-hero {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 13px 14px;
+      margin-bottom: 10px;
+    }
+    .kpi-top {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--line);
+    }
+    .kpi-top-lbl {
+      font-size: 11.5px;
+      color: var(--ink-soft);
+      font-weight: 500;
+    }
+    .kpi-net-val {
+      font-size: 22px;
+      font-weight: 700;
+      color: var(--ink);
+      line-height: 1.1;
+    }
+    .kpi-net-val.pos { color: var(--income); }
+    .kpi-net-val.neg { color: var(--accent); }
+
+    .kpi-pair {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+    .kpi-box {
+      background: var(--bg);
+      border: 1px solid var(--line);
+      border-radius: 11px;
+      padding: 9px 11px;
+    }
+    .kpi-box.income { background: var(--income-soft); border-color: #CBE3E1; }
+    .kpi-box.expense { background: var(--accent-soft); border-color: #E7CFC1; }
+    .kpi-box .lbl {
+      font-size: 11px;
+      color: var(--ink-soft);
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .kpi-box.expense .lbl { color: var(--accent-ink); }
+    .kpi-box .val {
+      font-size: 16.5px;
+      font-weight: 700;
+      margin-top: 2px;
+      color: var(--ink);
+    }
+    .kpi-box.income .val { color: #266A67; }
+    .kpi-box.expense .val { color: var(--accent); }
+    .kpi-box .cnt {
+      font-size: 10.5px;
+      color: var(--ink-soft);
+    }
+
+    /* Accounts Summary Cards (Cash/Bank vs Credit Cards) */
+    .acct-group-lbl {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--ink-soft);
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+      margin: 8px 0 6px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .acct-group-lbl .group-total {
+      color: var(--ink);
+      font-size: 12px;
+    }
+    .acct-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(135px, 1fr));
+      gap: 8px;
+    }
+    .acct-card {
+      background: var(--bg);
+      border: 1px solid var(--line);
+      border-radius: 11px;
+      padding: 9px 11px;
+      cursor: pointer;
+      transition: border-color 0.15s, background 0.15s;
+    }
+    .acct-card:hover { border-color: var(--purple); }
+    .acct-card.active-filter {
+      border-color: var(--purple);
+      background: var(--purple-soft);
+    }
+    .acct-card.credit {
+      background: #FAF8FD;
+      border-color: #E1D8F2;
+    }
+    .acct-card .acct-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 4px;
+    }
+    .acct-name {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--ink);
+    }
+    .acct-tag {
+      font-size: 10px;
+      font-weight: 700;
+      padding: 1px 6px;
+      border-radius: 99px;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      color: var(--ink-soft);
+    }
+    .acct-card.credit .acct-tag {
+      background: var(--purple-soft);
+      border-color: var(--purple-mid);
+      color: var(--purple);
+    }
+    .acct-bal {
+      font-size: 15.5px;
+      font-weight: 700;
+      margin-top: 4px;
+      color: var(--ink);
+    }
+    .acct-card.credit .acct-bal { color: var(--purple-hover); }
+    .acct-meta {
+      font-size: 10.5px;
+      color: var(--ink-soft);
+      margin-top: 1px;
+    }
+
+    /* Donut Chart + Top Categories */
+    .donut-wrap {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+    .donut-svg-box {
+      position: relative;
+      width: 116px;
+      height: 116px;
+      flex-shrink: 0;
+    }
+    .donut-center {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      pointer-events: none;
+    }
+    .donut-center .dc-lbl {
+      font-size: 10px;
+      color: var(--ink-soft);
+    }
+    .donut-center .dc-val {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--ink);
+    }
+    .cat-legend {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .cat-leg-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      font-size: 12px;
+      padding: 3px 6px;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+    .cat-leg-row:hover { background: var(--bg); }
+    .cat-leg-row.active-filter { background: var(--accent-soft); }
+    .cat-leg-left {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      min-width: 0;
+    }
+    .cat-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+    .cat-leg-name {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      color: var(--ink);
+      font-weight: 500;
+    }
+    .cat-leg-right {
+      display: flex;
+      align-items: baseline;
+      gap: 5px;
+      flex-shrink: 0;
+    }
+    .cat-leg-amt { font-weight: 700; color: var(--ink); font-size: 12px; }
+    .cat-leg-pct { font-size: 10.5px; color: var(--ink-soft); }
+
+    /* Uncategorized Alert Banner */
+    .triage-banner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: var(--accent-soft);
+      border: 1px solid #E5C8B8;
+      border-radius: 12px;
+      padding: 8px 12px;
+      margin-bottom: 10px;
+      cursor: pointer;
+    }
+    .triage-banner .tb-txt {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--accent-ink);
+    }
+    .triage-banner .tb-btn {
+      font-size: 11px;
+      font-weight: 700;
+      color: #FFFFFF;
+      background: var(--accent);
+      padding: 4px 10px;
+      border-radius: 8px;
+      flex-shrink: 0;
+    }
+
+    /* Transactions Filter Bar */
+    .tx-controls {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      margin-bottom: 10px;
+    }
+    .search-row {
+      display: flex;
+      gap: 6px;
+    }
+    .search-input {
+      flex: 1;
+      height: 36px;
+      border-radius: 10px;
+      border: 1px solid var(--line);
+      background: var(--surface);
+      padding: 0 11px;
+      font-family: var(--font-ui);
+      font-size: 13px;
+      color: var(--ink);
+      outline: none;
+    }
+    .search-input:focus { border-color: var(--accent); }
+    .filter-chips {
+      display: flex;
+      gap: 5px;
+      overflow-x: auto;
+      padding-bottom: 2px;
+      scrollbar-width: none;
+    }
+    .filter-chips::-webkit-scrollbar { display: none; }
+    .chip {
+      flex: 0 0 auto;
+      border: 1px solid var(--line);
+      background: var(--surface);
+      color: var(--ink-soft);
+      font-family: var(--font-ui);
+      font-size: 11.5px;
+      font-weight: 600;
+      padding: 5px 10px;
+      border-radius: 99px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .chip.active {
+      background: var(--ink);
+      border-color: var(--ink);
+      color: #FFFFFF;
+    }
+    .chip.warn.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #FFFFFF;
+    }
+    .chip-badge {
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-size: 10px;
+      font-weight: 700;
+      padding: 0 5px;
+      border-radius: 99px;
+    }
+    .chip.active .chip-badge {
+      background: rgba(255,255,255,0.22);
+      color: #FFFFFF;
+    }
+
+    /* Active Category/Bank Filter Pill */
+    .active-tag-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 8px;
+    }
+    .active-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background: var(--purple-soft);
+      color: var(--purple-hover);
+      border: 1px solid var(--purple-mid);
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 99px;
+      cursor: pointer;
+    }
+
+    /* Transaction Date Group & Rows */
+    .date-group-head {
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--ink-soft);
+      margin: 10px 2px 5px;
+      display: flex;
+      justify-content: space-between;
+    }
+    .tx-row {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 9px 11px;
+      margin-bottom: 6px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      cursor: pointer;
+      transition: background 0.12s, border-color 0.12s;
+    }
+    .tx-row:hover { background: #FDFBF7; border-color: #D8CFC2; }
+    .tx-cat-bar {
+      width: 4px;
+      align-self: stretch;
+      border-radius: 4px;
+      flex-shrink: 0;
+    }
+    .tx-main {
+      flex: 1;
+      min-width: 0;
+    }
+    .tx-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .tx-note {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--ink);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .tx-amt {
+      font-size: 14px;
+      font-weight: 700;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .tx-amt.income { color: var(--income); }
+    .tx-amt.expense { color: var(--ink); }
+    .tx-amt.transfer { color: var(--purple); }
+    .tx-amt.opening { color: var(--ink-soft); }
+
+    .tx-bottom {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      margin-top: 4px;
+    }
+    .tx-meta {
+      font-size: 11px;
+      color: var(--ink-soft);
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      flex-wrap: wrap;
+    }
+    .bank-pill {
+      font-size: 10px;
+      font-weight: 700;
+      padding: 1px 6px;
+      border-radius: 6px;
+      background: var(--bg);
+      border: 1px solid var(--line);
+      color: var(--ink);
+    }
+    .quick-cat-select {
+      font-family: var(--font-ui);
+      font-size: 11px;
+      font-weight: 600;
+      padding: 2px 6px;
+      border-radius: 7px;
+      border: 1px solid var(--line);
+      background: var(--bg);
+      color: var(--ink);
+      max-width: 145px;
+      cursor: pointer;
+    }
+    .quick-cat-select.uncat {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    /* Bottom Tabbar (Cover Screen only) */
+    .bottom-tabbar {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: calc(var(--tabbar-h) + var(--safe-bottom));
+      padding-bottom: var(--safe-bottom);
+      background: var(--surface);
+      border-top: 1px solid var(--line);
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      z-index: 30;
+    }
+    .tab-btn {
+      border: none;
+      background: transparent;
+      color: var(--ink-soft);
+      font-family: var(--font-ui);
+      font-size: 11px;
+      font-weight: 600;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      cursor: pointer;
+      position: relative;
+    }
+    .tab-btn .t-ic { font-size: 17px; line-height: 1; }
+    .tab-btn.active { color: var(--accent); }
+    .tab-dot {
+      position: absolute;
+      top: 6px;
+      right: calc(50% - 18px);
+      min-width: 16px;
+      height: 16px;
+      border-radius: 99px;
+      background: var(--accent);
+      color: #fff;
+      font-size: 9.5px;
+      font-weight: 700;
+      display: grid;
+      place-items: center;
+      padding: 0 4px;
+    }
+
+    /* Floating Add Button */
+    .fab-add {
+      position: fixed;
+      right: 14px;
+      bottom: calc(var(--tabbar-h) + var(--safe-bottom) + 12px);
+      height: 46px;
+      padding: 0 18px;
+      border-radius: 99px;
+      border: none;
+      background: var(--accent);
+      color: #FFFFFF;
+      font-family: var(--font-ui);
+      font-size: 14px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      box-shadow: 0 6px 18px rgba(166, 73, 42, 0.32);
+      cursor: pointer;
+      z-index: 35;
+    }
+    .fab-add:active { transform: scale(0.97); }
+
+    /* Modal Bottom Sheet */
+    .overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(20, 16, 12, 0.45);
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+      z-index: 100;
+    }
+    .overlay.open { display: flex; }
+    @media (min-width: 640px) {
+      .overlay { align-items: center; padding: 16px; }
+    }
+    .sheet {
+      width: 100%;
+      max-width: 480px;
+      max-height: 92dvh;
+      background: var(--bg);
+      border-radius: 18px 18px 0 0;
+      border: 1px solid var(--line);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    @media (min-width: 640px) {
+      .sheet { border-radius: 18px; }
+    }
+    .sheet-head {
+      padding: 13px 16px;
+      background: var(--surface);
+      border-bottom: 1px solid var(--line);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .sheet-head h2 {
+      margin: 0;
+      font-size: 15.5px;
+      font-weight: 700;
+      color: var(--ink);
+    }
+    .sheet-close {
+      border: none;
+      background: var(--bg);
+      color: var(--ink-soft);
+      width: 30px;
+      height: 30px;
+      border-radius: 9px;
+      font-size: 16px;
+      cursor: pointer;
+    }
+    .sheet-body {
+      padding: 14px 16px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+    }
+    .type-tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      background: var(--surface);
+      padding: 4px;
+      border-radius: 11px;
+      border: 1px solid var(--line);
+    }
+    .type-tab {
+      border: none;
+      background: transparent;
+      color: var(--ink-soft);
+      font-family: var(--font-ui);
+      font-size: 12.5px;
+      font-weight: 700;
+      padding: 7px 4px;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+    .type-tab.active[data-type="รายจ่าย"] { background: var(--accent); color: #fff; }
+    .type-tab.active[data-type="รายรับ"] { background: var(--income); color: #fff; }
+    .type-tab.active[data-type="โอนระหว่างบัญชี"] { background: var(--purple); color: #fff; }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .field label {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--ink-soft);
+    }
+    .field input, .field select {
+      height: 40px;
+      border-radius: 10px;
+      border: 1px solid var(--line);
+      background: var(--surface);
+      padding: 0 12px;
+      font-family: var(--font-ui);
+      font-size: 14px;
+      color: var(--ink);
+      outline: none;
+    }
+    .field input:focus, .field select:focus { border-color: var(--accent); }
+    .field input.amt-input {
+      height: 48px;
+      font-family: var(--font-num);
+      font-size: 22px;
+      font-weight: 700;
+      color: var(--accent);
+      background: var(--accent-soft);
+      border-color: #E5C8B8;
+    }
+    .field-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .sheet-foot {
+      padding: 12px 16px calc(12px + var(--safe-bottom));
+      background: var(--surface);
+      border-top: 1px solid var(--line);
+      display: flex;
+      gap: 8px;
+    }
+    .btn {
+      flex: 1;
+      height: 42px;
+      border-radius: 11px;
+      border: none;
+      font-family: var(--font-ui);
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .btn-primary { background: var(--accent); color: #FFFFFF; }
+    .btn-primary:disabled { opacity: 0.6; cursor: not-allowed; }
+    .btn-danger {
+      flex: 0 0 auto;
+      padding: 0 14px;
+      background: #FBECE8;
+      color: var(--danger);
+      border: 1px solid #EBC7BC;
+    }
+
+    /* PIN Lock Screen */
+    .pin-screen {
+      position: fixed;
+      inset: 0;
+      background: var(--bg);
+      z-index: 200;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .pin-screen.hidden { display: none; }
+    .pin-card {
+      width: 100%;
+      max-width: 330px;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 20px;
+      padding: 24px 20px;
+      text-align: center;
+      box-shadow: 0 10px 30px rgba(43, 39, 35, 0.08);
+    }
+    .pin-logo {
+      width: 52px;
+      height: 52px;
+      border-radius: 15px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-family: var(--font-serif);
+      font-weight: 700;
+      font-size: 20px;
+      display: grid;
+      place-items: center;
+      margin: 0 auto 10px;
+      border: 1px solid #E5CFC1;
+    }
+    .pin-card h2 {
+      margin: 0;
+      font-size: 17px;
+      font-weight: 700;
+      color: var(--ink);
+    }
+    .pin-card p {
+      margin: 4px 0 16px;
+      font-size: 12px;
+      color: var(--ink-soft);
+    }
+    .pin-dots {
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+    .pin-dot {
+      width: 13px;
+      height: 13px;
+      border-radius: 50%;
+      border: 2px solid var(--dashed);
+      background: transparent;
+      transition: background 0.12s, border-color 0.12s;
+    }
+    .pin-dot.filled {
+      background: var(--accent);
+      border-color: var(--accent);
+    }
+    .pin-err {
+      min-height: 18px;
+      font-size: 12px;
+      color: var(--danger);
+      font-weight: 600;
+      margin-bottom: 10px;
+    }
+    .keypad {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 9px;
+    }
+    .key-btn {
+      height: 50px;
+      border-radius: 12px;
+      border: 1px solid var(--line);
+      background: var(--bg);
+      color: var(--ink);
+      font-family: var(--font-num);
+      font-size: 20px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .key-btn:active { background: var(--accent-soft); color: var(--accent); }
+    .key-btn.fn { font-family: var(--font-ui); font-size: 13px; color: var(--ink-soft); }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      top: calc(12px + var(--safe-top));
+      left: 50%;
+      transform: translateX(-50%) translateY(-80px);
+      background: var(--ink);
+      color: #FFFFFF;
+      padding: 9px 16px;
+      border-radius: 11px;
+      font-size: 12.5px;
+      font-weight: 600;
+      z-index: 300;
+      transition: transform 0.22s ease;
+      max-width: 90vw;
+      text-align: center;
+      box-shadow: 0 6px 20px rgba(0,0,0,0.2);
+    }
+    .toast.show { transform: translateX(-50%) translateY(0); }
+    .toast.error { background: var(--error-bg); }
+
+    .empty-state {
+      text-align: center;
+      padding: 28px 16px;
+      color: var(--ink-soft);
+      font-size: 12.5px;
+    }
+  </style>
+</head>
+<body>
+  <!-- PIN Lock Screen -->
+  <div id="pinScreen" class="pin-screen">
+    <div class="pin-card">
+      <div class="pin-logo">RAJ</div>
+      <h2>RAJ Finance</h2>
+      <p>กรุณาใส่รหัส PIN 6 หลักเพื่อเข้าใช้งาน</p>
+      <div class="pin-dots" id="pinDots">
+        <div class="pin-dot"></div><div class="pin-dot"></div><div class="pin-dot"></div>
+        <div class="pin-dot"></div><div class="pin-dot"></div><div class="pin-dot"></div>
+      </div>
+      <div class="pin-err" id="pinErr"></div>
+      <div class="keypad">
+        <button class="key-btn" data-k="1">1</button>
+        <button class="key-btn" data-k="2">2</button>
+        <button class="key-btn" data-k="3">3</button>
+        <button class="key-btn" data-k="4">4</button>
+        <button class="key-btn" data-k="5">5</button>
+        <button class="key-btn" data-k="6">6</button>
+        <button class="key-btn" data-k="7">7</button>
+        <button class="key-btn" data-k="8">8</button>
+        <button class="key-btn" data-k="9">9</button>
+        <button class="key-btn fn" data-k="clear">ล้าง</button>
+        <button class="key-btn" data-k="0">0</button>
+        <button class="key-btn fn" data-k="back">⌫</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main App -->
+  <div id="appFrame" class="app-frame" data-tab="overview">
+    <header class="app-header">
+      <div class="brand">
+        <div class="brand-badge">RAJ</div>
+        <div class="brand-text">
+          <h1>RAJ Finance</h1>
+          <span class="sub" id="syncStatus">ซิงค์กับ Google Sheets</span>
+        </div>
+      </div>
+      <div class="header-actions">
+        <div class="month-nav" id="monthNav">
+          <button id="prevMonth" aria-label="ก่อนหน้า">‹</button>
+          <span class="month-label" id="monthLabel">ธ.ค. 69</span>
+          <button id="nextMonth" aria-label="ถัดไป">›</button>
+        </div>
+        <button class="icon-btn-sm" id="refreshBtn" title="รีเฟรชข้อมูล">↻</button>
+        <button class="icon-btn-sm" id="lockBtn" title="ล็อกหน้าจอ">🔒</button>
+      </div>
+    </header>
+
+    <div class="period-strip">
+      <div class="mode-toggle" id="periodToggle">
+        <button class="mode-pill active" data-period="month">รายเดือน</button>
+        <button class="mode-pill" data-period="year">รายปี</button>
+        <button class="mode-pill" data-period="all">ทั้งหมด</button>
+      </div>
+      <span class="sync-status" id="periodSub"></span>
+    </div>
+
+    <div class="main-layout">
+      <!-- Left / Overview Pane -->
+      <section class="pane pane-overview" id="paneOverview">
+        <div id="triageBannerSlot"></div>
+
+        <div class="kpi-hero">
+          <div class="kpi-top">
+            <div>
+              <div class="kpi-top-lbl">สุทธิประจำช่วงเวลา (ไม่รวมยอดยกมา/โอน)</div>
+              <div class="kpi-net-val serif-num" id="kpiNet">฿0.00</div>
+            </div>
+            <div style="text-align:right">
+              <div class="kpi-top-lbl">เงินสดรวมทุกบัญชี</div>
+              <div class="num" style="font-size:15px;font-weight:700;color:var(--ink)" id="kpiTotalCash">฿0.00</div>
+            </div>
+          </div>
+          <div class="kpi-pair">
+            <div class="kpi-box income">
+              <div class="lbl"><span>รายรับ</span><span class="cnt" id="kpiInCnt">0 รายการ</span></div>
+              <div class="val num" id="kpiIn">0.00</div>
+            </div>
+            <div class="kpi-box expense">
+              <div class="lbl"><span>รายจ่าย</span><span class="cnt" id="kpiOutCnt">0 รายการ</span></div>
+              <div class="val num" id="kpiOut">0.00</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <h3 class="card-title">ภาพรวมบัญชี & บัตรเครดิต</h3>
+            <span class="card-sub">แตะเพื่อกรองรายการ</span>
+          </div>
+          <div id="accountsContainer"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <h3 class="card-title">สัดส่วนรายจ่ายตามหมวดหมู่</h3>
+            <span class="card-sub">แตะหมวดเพื่อกรอง</span>
+          </div>
+          <div id="donutContainer"></div>
+        </div>
+      </section>
+
+      <!-- Right / Transactions Pane -->
+      <section class="pane pane-transactions" id="paneTransactions">
+        <div class="tx-controls">
+          <div class="search-row">
+            <input type="search" id="searchInput" class="search-input" placeholder="ค้นหารายการ, ร้านค้า, ธนาคาร, หมวดหมู่..." />
+          </div>
+          <div class="filter-chips" id="filterChips">
+            <button class="chip active" data-filter="all">ทั้งหมด</button>
+            <button class="chip warn" data-filter="uncat">รอจัดหมวด <span class="chip-badge" id="uncatBadge">0</span></button>
+            <button class="chip" data-filter="รายจ่าย">รายจ่าย</button>
+            <button class="chip" data-filter="รายรับ">รายรับ</button>
+            <button class="chip" data-filter="โอนระหว่างบัญชี">โอน/บัตร</button>
+          </div>
+          <div class="active-tag-bar" id="activeTagBar" style="display:none"></div>
+        </div>
+        <div id="txListContainer"></div>
+      </section>
+
+      <!-- Cover-only Accounts Pane -->
+      <section class="pane pane-accounts" id="paneAccounts">
+        <div class="card">
+          <div class="card-head">
+            <h3 class="card-title">บัญชีเงินสดและธนาคาร</h3>
+            <span class="card-sub">คำนวณจากยอดยกมา + เงินเข้า-ออก</span>
+          </div>
+          <div id="accountsMobileContainer"></div>
+        </div>
+      </section>
+    </div>
+
+    <!-- Floating Add Button -->
+    <button class="fab-add" id="fabAdd">＋ เพิ่มรายการ</button>
+
+    <!-- Bottom Tabbar (Cover Screen <640px) -->
+    <nav class="bottom-tabbar">
+      <button class="tab-btn active" data-go="overview">
+        <span class="t-ic">◫</span><span>ภาพรวม</span>
+      </button>
+      <button class="tab-btn" data-go="transactions">
+        <span class="t-ic">☰</span><span>รายการ</span>
+        <span class="tab-dot" id="tabUncatDot" style="display:none">0</span>
+      </button>
+      <button class="tab-btn" data-go="accounts">
+        <span class="t-ic">◈</span><span>บัญชี</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- Add / Edit Transaction Bottom Sheet -->
+  <div id="txModal" class="overlay">
+    <div class="sheet">
+      <div class="sheet-head">
+        <h2 id="modalTitle">เพิ่มรายการใหม่</h2>
+        <button class="sheet-close" id="closeModal">✕</button>
+      </div>
+      <div class="sheet-body">
+        <div class="type-tabs" id="typeTabs">
+          <button type="button" class="type-tab active" data-type="รายจ่าย">รายจ่าย</button>
+          <button type="button" class="type-tab" data-type="รายรับ">รายรับ</button>
+          <button type="button" class="type-tab" data-type="โอนระหว่างบัญชี">โอนระหว่างบัญชี</button>
+        </div>
+
+        <div class="field">
+          <label>จำนวนเงิน (บาท)</label>
+          <input type="number" step="0.01" inputmode="decimal" id="fAmount" class="amt-input" placeholder="0.00" />
+        </div>
+
+        <div class="field-row">
+          <div class="field">
+            <label id="fBankLabel">บัญชี / บัตร</label>
+            <select id="fBank">
+              <option value="KBank">KBank (x5982)</option>
+              <option value="SCB">SCB</option>
+              <option value="UOB">UOB บัตรเครดิต (x9685)</option>
+              <option value="เงินสด">เงินสด (Cash)</option>
+            </select>
+          </div>
+          <div class="field" id="fToBankWrap" style="display:none">
+            <label>โอนเข้าบัญชี / บัตร</label>
+            <select id="fToBank">
+              <option value="KBank">KBank (x5982)</option>
+              <option value="SCB">SCB</option>
+              <option value="UOB">UOB บัตรเครดิต (x9685)</option>
+              <option value="เงินสด">เงินสด (Cash)</option>
+            </select>
+          </div>
+          <div class="field" id="fCatWrap">
+            <label>หมวดหมู่ (Dropdown)</label>
+            <select id="fCategory"></select>
+          </div>
+        </div>
+
+        <div class="field-row">
+          <div class="field">
+            <label>วันที่</label>
+            <input type="date" id="fDate" />
+          </div>
+          <div class="field">
+            <label>เวลา</label>
+            <input type="time" id="fTime" step="1" />
+          </div>
+        </div>
+
+        <div class="field">
+          <label>รายละเอียด / ร้านค้า / บันทึกช่วยจำ</label>
+          <input type="text" id="fNote" placeholder="เช่น กาแฟ, รสดีเด็ด, จ่ายบิลบัตร UOB..." />
+        </div>
+      </div>
+      <div class="sheet-foot">
+        <button type="button" class="btn btn-danger" id="deleteBtn" style="display:none">ลบแถวนี้</button>
+        <button type="button" class="btn btn-primary" id="saveBtn">บันทึกลง Google Sheets</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <script>
+    const API_URL = 'https://n8n.winkawins.win/webhook/raj-finance-api';
+
+    const OFFICIAL_CATEGORIES = [
+      { name: 'อาหารและเครื่องดื่ม', color: '#B6562F' },
+      { name: 'ของใช้ในบ้าน', color: '#C9A26A' },
+      { name: 'ยา', color: '#3F8E8A' },
+      { name: 'ค่ารักษาพยาบาล/เสริมความงาม', color: '#A35D6A' },
+      { name: 'สาธารณูปโภค', color: '#7E97A6' },
+      { name: 'ค่าเดินทาง', color: '#4D7EA8' },
+      { name: 'นันทนาการ', color: '#8E7CC3' },
+      { name: 'ค่าผ่อนรถ', color: '#6B4A36' },
+      { name: 'ค่ามือถือ', color: '#D69A2D' },
+      { name: 'ค่าเบี้ยประกัน', color: '#9C6B30' },
+      { name: 'เงินลงทุน', color: '#7A8B69' },
+      { name: 'ค่าแรงช่าง', color: '#E0B23E' },
+      { name: 'ค่าวัสดุก่อสร้าง', color: '#6B5B95' },
+      { name: 'งานออกแบบ', color: '#3C8C7D' }
+    ];
+    const OFFICIAL_SET = new Set(OFFICIAL_CATEGORIES.map(c => c.name));
+    const CAT_COLOR = Object.fromEntries(OFFICIAL_CATEGORIES.map(c => [c.name, c.color]));
+
+    const EXTRA_CATEGORIES = ['รายรับทั่วไป', 'ยอดยกมา', 'โอนเงินระหว่างบัญชี'];
+
+    const ACCOUNTS_CONFIG = [
+      { id: 'KBank', label: 'KBank', sub: 'x5982', kind: 'cash' },
+      { id: 'SCB', label: 'SCB', sub: 'บัญชีออมทรัพย์', kind: 'cash' },
+      { id: 'เงินสด', label: 'เงินสด', sub: 'Cash', kind: 'cash' },
+      { id: 'UOB', label: 'UOB', sub: 'บัตรเครดิต x9685', kind: 'credit' }
+    ];
+
+    const THAI_MONTHS = ['ม.ค.', 'ก.พ.', 'มี.ค.', 'เม.ย.', 'พ.ค.', 'มิ.ย.', 'ก.ค.', 'ส.ค.', 'ก.ย.', 'ต.ค.', 'พ.ย.', 'ธ.ค.'];
+
+    const state = {
+      pin: sessionStorage.getItem('raj_finance_pin') || '',
+      rows: [],
+      period: 'month', // month | year | all
+      year: new Date().getFullYear(),
+      month: new Date().getMonth() + 1, // 1..12
+      filterType: 'all', // all | uncat | รายจ่าย | รายรับ | โอนระหว่างบัญชี
+      filterBank: '',
+      filterCat: '',
+      search: '',
+      editingRow: null,
+      modalType: 'รายจ่าย',
+      pinInput: ''
+    };
+
+    // Helpers
+    const fmt = (n) => Number(n || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    const pad = (n) => String(n).padStart(2, '0');
+    const getMonthKey = () => `${state.year}-${pad(state.month)}`;
+
+    function showToast(msg, isErr = false) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.className = 'toast show' + (isErr ? ' error' : '');
+      clearTimeout(el._t);
+      el._t = setTimeout(() => el.classList.remove('show'), 2600);
+    }
+
+    function isOpeningRow(r) {
+      return r.Category === 'ยอดยกมา';
+    }
+    function isTransferRow(r) {
+      return r.Type === 'โอนระหว่างบัญชี' || r.Category === 'โอนเงินระหว่างบัญชี';
+    }
+    function isUncatRow(r) {
+      if (isOpeningRow(r) || isTransferRow(r)) return false;
+      return !OFFICIAL_SET.has(r.Category);
+    }
+    function extractTransferTarget(note) {
+      const m = String(note || '').match(/\[(?:Transfer|โอน)\s*->\s*([^\]]+)\]/i);
+      return m ? m[1].trim() : '';
+    }
+
+    async function callApi(action, data = {}, pinOverride = null) {
+      const res = await fetch(API_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=UTF-8' },
+        body: JSON.stringify({ pin: pinOverride || state.pin, action, data })
+      });
+      const json = await res.json().catch(() => ({ ok: false, error: 'bad_json' }));
+      if (!res.ok || !json.ok) {
+        throw new Error(json.error || `HTTP ${res.status}`);
+      }
+      return json;
+    }
+
+    // PIN Keypad Logic
+    function updatePinDots() {
+      const dots = document.querySelectorAll('#pinDots .pin-dot');
+      dots.forEach((d, i) => d.classList.toggle('filled', i < state.pinInput.length));
+    }
+
+    async function handlePinKey(k) {
+      const errEl = document.getElementById('pinErr');
+      errEl.textContent = '';
+      if (k === 'clear') { state.pinInput = ''; updatePinDots(); return; }
+      if (k === 'back') { state.pinInput = state.pinInput.slice(0, -1); updatePinDots(); return; }
+      if (state.pinInput.length >= 6) return;
+      state.pinInput += k;
+      updatePinDots();
+      if (state.pinInput.length === 6) {
+        errEl.textContent = 'กำลังตรวจสอบรหัส...';
+        try {
+          const res = await callApi('list', {}, state.pinInput);
+          state.pin = state.pinInput;
+          sessionStorage.setItem('raj_finance_pin', state.pin);
+          state.rows = res.rows || [];
+          document.getElementById('pinScreen').classList.add('hidden');
+          state.pinInput = '';
+          updatePinDots();
+          errEl.textContent = '';
+          renderAll();
+          updateSyncTimestamp();
+        } catch (e) {
+          errEl.textContent = e.message === 'invalid_pin' ? 'รหัส PIN ไม่ถูกต้อง' : 'เชื่อมต่อ API ไม่สำเร็จ';
+          state.pinInput = '';
+          updatePinDots();
+        }
+      }
+    }
+
+    document.querySelectorAll('.key-btn').forEach(btn => {
+      btn.addEventListener('click', () => handlePinKey(btn.dataset.k));
+    });
+    document.addEventListener('keydown', (e) => {
+      if (!document.getElementById('pinScreen').classList.contains('hidden')) {
+        if (/^[0-9]$/.test(e.key)) handlePinKey(e.key);
+        else if (e.key === 'Backspace') handlePinKey('back');
+        else if (e.key === 'Escape') handlePinKey('clear');
+      }
+    });
+
+    function updateSyncTimestamp() {
+      const d = new Date();
+      document.getElementById('syncStatus').textContent = `อัปเดต ${pad(d.getHours())}:${pad(d.getMinutes())} น.`;
+    }
+
+    async function fetchRows(silent = false) {
+      const btn = document.getElementById('refreshBtn');
+      btn.classList.add('spinning');
+      try {
+        const res = await callApi('list');
+        state.rows = res.rows || [];
+        renderAll();
+        updateSyncTimestamp();
+        if (!silent) showToast('อัปเดตข้อมูลล่าสุดแล้ว');
+      } catch (e) {
+        if (e.message === 'invalid_pin') {
+          sessionStorage.removeItem('raj_finance_pin');
+          state.pin = '';
+          document.getElementById('pinScreen').classList.remove('hidden');
+        } else {
+          showToast('โหลดข้อมูลไม่สำเร็จ: ' + e.message, true);
+        }
+      } finally {
+        btn.classList.remove('spinning');
+      }
+    }
+
+    function getPeriodRows() {
+      const mk = getMonthKey();
+      const yk = String(state.year);
+      return state.rows.filter(r => {
+        if (state.period === 'all') return true;
+        if (state.period === 'year') return (r.Month || r.Date || '').startsWith(yk);
+        return (r.Month || (r.Date || '').slice(0, 7)) === mk;
+      });
+    }
+
+    function computeAccounts() {
+      const map = {};
+      ACCOUNTS_CONFIG.forEach(a => {
+        map[a.id] = { ...a, balance: 0, periodExpense: 0, periodIncome: 0 };
+      });
+      const mk = getMonthKey();
+      const yk = String(state.year);
+
+      for (const r of state.rows) {
+        const bank = r.Bank || 'Other';
+        if (!map[bank]) {
+          map[bank] = { id: bank, label: bank, sub: r.Account || '', kind: 'cash', balance: 0, periodExpense: 0, periodIncome: 0 };
+        }
+        const amt = Number(r.Amount) || 0;
+        const inPeriod =
+          state.period === 'all' ||
+          (state.period === 'year' && (r.Month || r.Date || '').startsWith(yk)) ||
+          (state.period === 'month' && (r.Month || (r.Date || '').slice(0, 7)) === mk);
+
+        if (isTransferRow(r)) {
+          const target = extractTransferTarget(r.Note);
+          if (map[bank].kind === 'cash') map[bank].balance -= amt;
+          else map[bank].balance += amt;
+          if (target && map[target]) {
+            if (map[target].kind === 'cash') map[target].balance += amt;
+            else map[target].balance -= amt; // paying credit card reduces balance
+          }
+          continue;
+        }
+
+        if (map[bank].kind === 'credit') {
+          if (r.Type === 'รายจ่าย') {
+            map[bank].balance += amt;
+            if (inPeriod) map[bank].periodExpense += amt;
+          } else if (r.Type === 'รายรับ') {
+            map[bank].balance -= amt;
+          }
+        } else {
+          if (r.Type === 'รายรับ') {
+            map[bank].balance += amt;
+            if (inPeriod && !isOpeningRow(r)) map[bank].periodIncome += amt;
+          } else if (r.Type === 'รายจ่าย') {
+            map[bank].balance -= amt;
+            if (inPeriod) map[bank].periodExpense += amt;
+          }
+        }
+      }
+      return Object.values(map);
+    }
+
+    function renderAll() {
+      // Header labels
+      const buddhistYear = state.year + 543;
+      document.getElementById('monthLabel').textContent =
+        state.period === 'year' ? `ปี ${buddhistYear}` : `${THAI_MONTHS[state.month - 1]} ${String(buddhistYear).slice(-2)}`;
+      document.getElementById('monthNav').style.visibility = state.period === 'all' ? 'hidden' : 'visible';
+      document.getElementById('periodSub').textContent =
+        state.period === 'month' ? `${THAI_MONTHS[state.month - 1]} ${buddhistYear}` :
+        state.period === 'year' ? `ภาพรวมปี ${buddhistYear}` : 'ข้อมูลทั้งหมดในชีต';
+
+      const periodRows = getPeriodRows();
+      const accounts = computeAccounts();
+
+      // KPIs (exclude opening & transfers)
+      let inTotal = 0, inCnt = 0, outTotal = 0, outCnt = 0;
+      const catTotals = {};
+      for (const r of periodRows) {
+        if (isOpeningRow(r) || isTransferRow(r)) continue;
+        const amt = Number(r.Amount) || 0;
+        if (r.Type === 'รายรับ') { inTotal += amt; inCnt++; }
+        else if (r.Type === 'รายจ่าย') {
+          outTotal += amt; outCnt++;
+          const c = r.Category || 'ไม่ระบุหมวด';
+          catTotals[c] = (catTotals[c] || 0) + amt;
+        }
+      }
+      const net = inTotal - outTotal;
+      const netEl = document.getElementById('kpiNet');
+      netEl.textContent = `${net >= 0 ? '+' : '-'}฿${fmt(Math.abs(net))}`;
+      netEl.className = 'kpi-net-val serif-num ' + (net >= 0 ? 'pos' : 'neg');
+
+      const totalCash = accounts.filter(a => a.kind === 'cash').reduce((s, a) => s + a.balance, 0);
+      document.getElementById('kpiTotalCash').textContent = `฿${fmt(totalCash)}`;
+      document.getElementById('kpiIn').textContent = fmt(inTotal);
+      document.getElementById('kpiInCnt').textContent = `${inCnt} รายการ`;
+      document.getElementById('kpiOut').textContent = fmt(outTotal);
+      document.getElementById('kpiOutCnt').textContent = `${outCnt} รายการ`;
+
+      // Uncategorized count (across period)
+      const uncatCount = periodRows.filter(isUncatRow).length;
+      document.getElementById('uncatBadge').textContent = uncatCount;
+      const tabDot = document.getElementById('tabUncatDot');
+      tabDot.textContent = uncatCount;
+      tabDot.style.display = uncatCount > 0 ? 'grid' : 'none';
+
+      const bannerSlot = document.getElementById('triageBannerSlot');
+      bannerSlot.innerHTML = uncatCount > 0
+        ? `<div class="triage-banner" id="triageBannerBtn">
+             <span class="tb-txt">มี ${uncatCount} รายการจาก SMS รอเลือกหมวดหมู่</span>
+             <span class="tb-btn">จัดหมวดเลย</span>
+           </div>`
+        : '';
+      const tbBtn = document.getElementById('triageBannerBtn');
+      if (tbBtn) {
+        tbBtn.onclick = () => {
+          state.filterType = 'uncat';
+          document.getElementById('appFrame').dataset.tab = 'transactions';
+          syncTabUI();
+          renderAll();
+        };
+      }
+
+      // Render Accounts (both Overview & Mobile Accounts tab)
+      const cashAccts = accounts.filter(a => a.kind === 'cash');
+      const creditAccts = accounts.filter(a => a.kind === 'credit');
+      const totalCredit = creditAccts.reduce((s, a) => s + a.balance, 0);
+
+      const acctHtml = `
+        <div class="acct-group-lbl">
+          <span>เงินสด / บัญชีธนาคาร</span>
+          <span class="group-total num">฿${fmt(totalCash)}</span>
+        </div>
+        <div class="acct-grid">
+          ${cashAccts.map(a => `
+            <div class="acct-card ${state.filterBank === a.id ? 'active-filter' : ''}" data-bank="${a.id}">
+              <div class="acct-top">
+                <span class="acct-name">${a.label}</span>
+                <span class="acct-tag">${a.sub || 'บัญชี'}</span>
+              </div>
+              <div class="acct-bal num">฿${fmt(a.balance)}</div>
+              <div class="acct-meta num">จ่ายช่วงนี้ ${fmt(a.periodExpense)}</div>
+            </div>
+          `).join('')}
+        </div>
+        <div class="acct-group-lbl" style="margin-top:12px">
+          <span>บัตรเครดิต (แยกจากเงินสด)</span>
+          <span class="group-total num" style="color:var(--purple-hover)">฿${fmt(totalCredit)}</span>
+        </div>
+        <div class="acct-grid">
+          ${creditAccts.map(a => `
+            <div class="acct-card credit ${state.filterBank === a.id ? 'active-filter' : ''}" data-bank="${a.id}">
+              <div class="acct-top">
+                <span class="acct-name">${a.label}</span>
+                <span class="acct-tag">${a.sub || 'Credit'}</span>
+              </div>
+              <div class="acct-bal num">฿${fmt(a.balance)}</div>
+              <div class="acct-meta num">รูดช่วงนี้ ${fmt(a.periodExpense)}</div>
+            </div>
+          `).join('')}
+        </div>
+      `;
+      document.getElementById('accountsContainer').innerHTML = acctHtml;
+      document.getElementById('accountsMobileContainer').innerHTML = acctHtml;
+      document.querySelectorAll('.acct-card').forEach(el => {
+        el.onclick = () => {
+          const b = el.dataset.bank;
+          state.filterBank = state.filterBank === b ? '' : b;
+          if (window.innerWidth < 640) {
+            document.getElementById('appFrame').dataset.tab = 'transactions';
+            syncTabUI();
+          }
+          renderAll();
+        };
+      });
+
+      // Render Donut Chart
+      renderDonut(catTotals, outTotal);
+
+      // Render Transactions
+      renderTransactions(periodRows);
+      syncFilterChips();
+    }
+
+    function renderDonut(catTotals, totalOut) {
+      const box = document.getElementById('donutContainer');
+      const entries = Object.entries(catTotals).sort((a, b) => b[1] - a[1]);
+      if (!entries.length || totalOut <= 0) {
+        box.innerHTML = `<div class="empty-state">ยังไม่มีรายจ่ายในช่วงเวลานี้</div>`;
+        return;
+      }
+
+      const r = 44, circ = 2 * Math.PI * r;
+      let offset = 0;
+      const slices = entries.map(([cat, val]) => {
+        const pct = val / totalOut;
+        const len = pct * circ;
+        const color = CAT_COLOR[cat] || '#A69E95';
+        const s = `<circle cx="58" cy="58" r="${r}" fill="none" stroke="${color}" stroke-width="16" stroke-dasharray="${len} ${circ - len}" stroke-dashoffset="${-offset}" />`;
+        offset += len;
+        return s;
+      }).join('');
+
+      const topList = entries.slice(0, 6).map(([cat, val]) => {
+        const pct = Math.round((val / totalOut) * 100);
+        const color = CAT_COLOR[cat] || '#A69E95';
+        return `
+          <div class="cat-leg-row ${state.filterCat === cat ? 'active-filter' : ''}" data-cat="${cat}">
+            <div class="cat-leg-left">
+              <span class="cat-dot" style="background:${color}"></span>
+              <span class="cat-leg-name">${cat}</span>
+            </div>
+            <div class="cat-leg-right">
+              <span class="cat-leg-amt num">${fmt(val)}</span>
+              <span class="cat-leg-pct num">${pct}%</span>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      box.innerHTML = `
+        <div class="donut-wrap">
+          <div class="donut-svg-box">
+            <svg viewBox="0 0 116 116" width="116" height="116" style="transform:rotate(-90deg)">
+              <circle cx="58" cy="58" r="${r}" fill="none" stroke="#EDE7DC" stroke-width="16" />
+              ${slices}
+            </svg>
+            <div class="donut-center">
+              <span class="dc-lbl">รายจ่ายรวม</span>
+              <span class="dc-val num">฿${fmt(totalOut)}</span>
+            </div>
+          </div>
+          <div class="cat-legend">${topList}</div>
+        </div>
+      `;
+
+      box.querySelectorAll('.cat-leg-row').forEach(el => {
+        el.onclick = () => {
+          const c = el.dataset.cat;
+          state.filterCat = state.filterCat === c ? '' : c;
+          if (window.innerWidth < 640) {
+            document.getElementById('appFrame').dataset.tab = 'transactions';
+            syncTabUI();
+          }
+          renderAll();
+        };
+      });
+    }
+
+    function renderTransactions(periodRows) {
+      const tagBar = document.getElementById('activeTagBar');
+      const tags = [];
+      if (state.filterBank) tags.push(`<span class="active-tag" data-clear="bank">บัญชี: ${state.filterBank} ✕</span>`);
+      if (state.filterCat) tags.push(`<span class="active-tag" data-clear="cat">หมวด: ${state.filterCat} ✕</span>`);
+      tagBar.style.display = tags.length ? 'flex' : 'none';
+      tagBar.innerHTML = tags.join('');
+      tagBar.querySelectorAll('.active-tag').forEach(el => {
+        el.onclick = () => {
+          if (el.dataset.clear === 'bank') state.filterBank = '';
+          if (el.dataset.clear === 'cat') state.filterCat = '';
+          renderAll();
+        };
+      });
+
+      const q = state.search.trim().toLowerCase();
+      const filtered = periodRows.filter(r => {
+        if (state.filterType === 'uncat' && !isUncatRow(r)) return false;
+        if (state.filterType === 'รายจ่าย' && (r.Type !== 'รายจ่าย' || isTransferRow(r))) return false;
+        if (state.filterType === 'รายรับ' && (r.Type !== 'รายรับ' || isOpeningRow(r) || isTransferRow(r))) return false;
+        if (state.filterType === 'โอนระหว่างบัญชี' && !isTransferRow(r)) return false;
+        if (state.filterBank && r.Bank !== state.filterBank) return false;
+        if (state.filterCat && r.Category !== state.filterCat) return false;
+        if (q) {
+          const hay = `${r.Note} ${r.Bank} ${r.Category} ${r.Amount} ${r.Date} ${r.Account}`.toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+
+      // Sort newest first
+      filtered.sort((a, b) => `${b.Date} ${b.Time}`.localeCompare(`${a.Date} ${a.Time}`) || (b.row_number - a.row_number));
+
+      const container = document.getElementById('txListContainer');
+      if (!filtered.length) {
+        container.innerHTML = `<div class="empty-state">ไม่พบรายการที่ตรงเงื่อนไข</div>`;
+        return;
+      }
+
+      // Group by Date
+      const groups = {};
+      for (const r of filtered) {
+        const d = r.Date || 'ไม่ระบุวันที่';
+        if (!groups[d]) groups[d] = [];
+        groups[d].push(r);
+      }
+
+      const catOptsHtml = (current) => {
+        const opts = [];
+        if (current && !OFFICIAL_SET.has(current)) {
+          opts.push(`<option value="${current}" selected>${current}</option>`);
+        }
+        OFFICIAL_CATEGORIES.forEach(c => {
+          opts.push(`<option value="${c.name}" ${c.name === current ? 'selected' : ''}>${c.name}</option>`);
+        });
+        return opts.join('');
+      };
+
+      container.innerHTML = Object.entries(groups).map(([dateStr, items]) => {
+        let dayLabel = dateStr;
+        const m = dateStr.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+        if (m) dayLabel = `${parseInt(m[3], 10)} ${THAI_MONTHS[parseInt(m[2], 10) - 1]} ${parseInt(m[1], 10) + 543}`;
+
+        const rowsHtml = items.map(r => {
+          const opening = isOpeningRow(r);
+          const transfer = isTransferRow(r);
+          const uncat = isUncatRow(r);
+          const barColor = opening ? '#C9BFAF' : transfer ? '#8E7CC3' : (CAT_COLOR[r.Category] || '#A6492A');
+          const amtClass = opening ? 'opening' : transfer ? 'transfer' : (r.Type === 'รายรับ' ? 'income' : 'expense');
+          const sign = transfer ? '⇄ ' : (r.Type === 'รายรับ' ? '+' : '-');
+          const title = r.Note || r.Category || r.Type;
+          const timeShort = (r.Time || '').slice(0, 5);
+
+          return `
+            <div class="tx-row" data-row="${r.row_number}">
+              <div class="tx-cat-bar" style="background:${barColor}"></div>
+              <div class="tx-main">
+                <div class="tx-top">
+                  <span class="tx-note">${escapeHtml(title)}</span>
+                  <span class="tx-amt num ${amtClass}">${sign}${fmt(r.Amount)}</span>
+                </div>
+                <div class="tx-bottom">
+                  <div class="tx-meta">
+                    <span class="bank-pill">${escapeHtml(r.Bank || 'Other')}</span>
+                    <span>${timeShort}</span>
+                    ${r.Source ? `<span>· ${escapeHtml(r.Source)}</span>` : ''}
+                  </div>
+                  ${!opening && !transfer ? `
+                    <select class="quick-cat-select ${uncat ? 'uncat' : ''}" data-quick-row="${r.row_number}">
+                      ${catOptsHtml(r.Category)}
+                    </select>
+                  ` : `<span class="bank-pill">${escapeHtml(r.Category)}</span>`}
+                </div>
+              </div>
+            </div>
+          `;
+        }).join('');
+
+        return `
+          <div class="date-group-head">
+            <span>${dayLabel}</span>
+            <span>${items.length} รายการ</span>
+          </div>
+          ${rowsHtml}
+        `;
+      }).join('');
+
+      // Inline quick category change
+      container.querySelectorAll('.quick-cat-select').forEach(sel => {
+        sel.addEventListener('click', e => e.stopPropagation());
+        sel.addEventListener('change', async (e) => {
+          e.stopPropagation();
+          const rowNum = Number(sel.dataset.quickRow);
+          const row = state.rows.find(x => x.row_number === rowNum);
+          if (!row) return;
+          const newCat = sel.value;
+          sel.disabled = true;
+          try {
+            await callApi('update', { ...row, Category: newCat });
+            row.Category = newCat;
+            showToast(`เปลี่ยนหมวดเป็น "${newCat}" แล้ว`);
+            renderAll();
+          } catch (err) {
+            showToast('อัปเดตไม่สำเร็จ: ' + err.message, true);
+            sel.disabled = false;
+          }
+        });
+      });
+
+      // Row tap -> open Edit modal
+      container.querySelectorAll('.tx-row').forEach(el => {
+        el.addEventListener('click', () => {
+          const rowNum = Number(el.dataset.row);
+          const row = state.rows.find(x => x.row_number === rowNum);
+          if (row) openModal(row);
+        });
+      });
+    }
+
+    function escapeHtml(s) {
+      return String(s || '').replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+    }
+
+    // Modal Logic
+    function populateModalCategories(selected = '') {
+      const sel = document.getElementById('fCategory');
+      const all = [...OFFICIAL_CATEGORIES.map(c => c.name), ...EXTRA_CATEGORIES];
+      if (selected && !all.includes(selected)) all.unshift(selected);
+      sel.innerHTML = all.map(c => `<option value="${c}" ${c === selected ? 'selected' : ''}>${c}</option>`).join('');
+    }
+
+    function setModalType(type) {
+      state.modalType = type;
+      document.querySelectorAll('#typeTabs .type-tab').forEach(b => b.classList.toggle('active', b.dataset.type === type));
+      const isTransfer = type === 'โอนระหว่างบัญชี';
+      document.getElementById('fToBankWrap').style.display = isTransfer ? 'flex' : 'none';
+      document.getElementById('fCatWrap').style.display = isTransfer ? 'none' : 'flex';
+      document.getElementById('fBankLabel').textContent = isTransfer ? 'โอนออกจากบัญชี' : 'บัญชี / บัตร';
+    }
+
+    function openModal(row = null) {
+      state.editingRow = row;
+      const now = new Date();
+      document.getElementById('modalTitle').textContent = row ? `แก้ไขรายการ (แถว ${row.row_number})` : 'เพิ่มรายการใหม่';
+      document.getElementById('deleteBtn').style.display = row ? 'block' : 'none';
+
+      const initType = row ? (isTransferRow(row) ? 'โอนระหว่างบัญชี' : (row.Type || 'รายจ่าย')) : 'รายจ่าย';
+      setModalType(initType);
+      document.getElementById('fAmount').value = row ? row.Amount : '';
+      document.getElementById('fBank').value = row && ['KBank', 'SCB', 'UOB', 'เงินสด'].includes(row.Bank) ? row.Bank : 'KBank';
+      const target = row ? extractTransferTarget(row.Note) : '';
+      document.getElementById('fToBank').value = target || 'UOB';
+      populateModalCategories(row ? row.Category : 'อาหารและเครื่องดื่ม');
+      document.getElementById('fDate').value = row ? row.Date : `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
+      document.getElementById('fTime').value = row ? (row.Time || '00:00:00') : `${pad(now.getHours())}:${pad(now.getMinutes())}:00`;
+      document.getElementById('fNote').value = row ? row.Note : '';
+
+      document.getElementById('txModal').classList.add('open');
+    }
+
+    function closeModal() {
+      document.getElementById('txModal').classList.remove('open');
+    }
+
+    document.querySelectorAll('#typeTabs .type-tab').forEach(b => {
+      b.addEventListener('click', () => setModalType(b.dataset.type));
+    });
+    document.getElementById('fabAdd').addEventListener('click', () => openModal(null));
+    document.getElementById('closeModal').addEventListener('click', closeModal);
+    document.getElementById('txModal').addEventListener('click', (e) => {
+      if (e.target.id === 'txModal') closeModal();
+    });
+
+    document.getElementById('saveBtn').addEventListener('click', async () => {
+      const amt = parseFloat(document.getElementById('fAmount').value);
+      if (Number.isNaN(amt) || amt <= 0) {
+        showToast('กรุณากรอกจำนวนเงินให้ถูกต้อง', true);
+        return;
+      }
+      const bank = document.getElementById('fBank').value;
+      const toBank = document.getElementById('fToBank').value;
+      const dateStr = document.getElementById('fDate').value;
+      const timeStr = document.getElementById('fTime').value || '00:00:00';
+      let note = document.getElementById('fNote').value.trim();
+      let category = document.getElementById('fCategory').value;
+
+      if (state.modalType === 'โอนระหว่างบัญชี') {
+        category = 'โอนเงินระหว่างบัญชี';
+        const tag = `[Transfer -> ${toBank}]`;
+        if (!note.includes('[Transfer ->')) note = note ? `${tag} ${note}` : `${tag} โอนจาก ${bank} ไป ${toBank}`;
+      }
+
+      const acctMap = { KBank: 'x5982', UOB: 'x9685', SCB: '', 'เงินสด': '' };
+      const payload = {
+        Date: dateStr,
+        Time: timeStr.length === 5 ? `${timeStr}:00` : timeStr,
+        Month: dateStr.slice(0, 7),
+        Bank: bank,
+        Type: state.modalType,
+        Amount: amt,
+        Category: category,
+        Account: (state.editingRow && state.editingRow.Account) || acctMap[bank] || '',
+        Note: note,
+        Raw_SMS: (state.editingRow && state.editingRow.Raw_SMS) || 'WebApp',
+        Source: (state.editingRow && state.editingRow.Source) || 'WebApp',
+        Ref: (state.editingRow && state.editingRow.Ref) || ''
+      };
+
+      const btn = document.getElementById('saveBtn');
+      btn.disabled = true;
+      btn.textContent = 'กำลังบันทึก...';
+      try {
+        if (state.editingRow) {
+          await callApi('update', { ...payload, row_number: state.editingRow.row_number });
+          showToast('อัปเดตรายการใน Google Sheets แล้ว');
+        } else {
+          await callApi('create', payload);
+          showToast('เพิ่มรายการลง Google Sheets แล้ว');
+        }
+        closeModal();
+        await fetchRows(true);
+      } catch (e) {
+        showToast('บันทึกไม่สำเร็จ: ' + e.message, true);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'บันทึกลง Google Sheets';
+      }
+    });
+
+    document.getElementById('deleteBtn').addEventListener('click', async () => {
+      if (!state.editingRow) return;
+      if (!confirm(`ยืนยันลบรายการ "${state.editingRow.Note || state.editingRow.Category}" จำนวน ${fmt(state.editingRow.Amount)} บาท?`)) return;
+      const btn = document.getElementById('deleteBtn');
+      btn.disabled = true;
+      try {
+        await callApi('delete', { row_number: state.editingRow.row_number });
+        showToast('ลบรายการออกจาก Google Sheets แล้ว');
+        closeModal();
+        await fetchRows(true);
+      } catch (e) {
+        showToast('ลบไม่สำเร็จ: ' + e.message, true);
+      } finally {
+        btn.disabled = false;
+      }
+    });
+
+    // Navigation & Filters
+    function syncTabUI() {
+      const cur = document.getElementById('appFrame').dataset.tab;
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.go === cur));
+    }
+    function syncFilterChips() {
+      document.querySelectorAll('#filterChips .chip').forEach(c => c.classList.toggle('active', c.dataset.filter === state.filterType));
+    }
+
+    document.querySelectorAll('.tab-btn').forEach(b => {
+      b.addEventListener('click', () => {
+        document.getElementById('appFrame').dataset.tab = b.dataset.go;
+        syncTabUI();
+      });
+    });
+
+    document.querySelectorAll('#periodToggle .mode-pill').forEach(p => {
+      p.addEventListener('click', () => {
+        state.period = p.dataset.period;
+        document.querySelectorAll('#periodToggle .mode-pill').forEach(x => x.classList.toggle('active', x === p));
+        renderAll();
+      });
+    });
+
+    document.getElementById('prevMonth').addEventListener('click', () => {
+      if (state.period === 'year') state.year--;
+      else {
+        state.month--;
+        if (state.month < 1) { state.month = 12; state.year--; }
+      }
+      renderAll();
+    });
+    document.getElementById('nextMonth').addEventListener('click', () => {
+      if (state.period === 'year') state.year++;
+      else {
+        state.month++;
+        if (state.month > 12) { state.month = 1; state.year++; }
+      }
+      renderAll();
+    });
+
+    document.querySelectorAll('#filterChips .chip').forEach(c => {
+      c.addEventListener('click', () => {
+        state.filterType = c.dataset.filter;
+        renderAll();
+      });
+    });
+
+    document.getElementById('searchInput').addEventListener('input', (e) => {
+      state.search = e.target.value;
+      renderTransactions(getPeriodRows());
+    });
+
+    document.getElementById('refreshBtn').addEventListener('click', () => fetchRows(false));
+    document.getElementById('lockBtn').addEventListener('click', () => {
+      sessionStorage.removeItem('raj_finance_pin');
+      state.pin = '';
+      state.pinInput = '';
+      updatePinDots();
+      document.getElementById('pinScreen').classList.remove('hidden');
+    });
+
+    // Boot
+    if (state.pin) {
+      document.getElementById('pinScreen').classList.add('hidden');
+      fetchRows(true);
+    }
+  </script>
+</body>
+</html>
