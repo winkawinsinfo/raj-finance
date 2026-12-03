@@ -1396,10 +1396,11 @@
       'อาหาร', 'กาแฟ', 'ของใช้ในบ้าน', 'ยา', 'ค่ารักษาพยาบาล/เสริมความงาม',
       'สาธารณูปโภค', 'ค่าเดินทาง', 'Art&Design', 'นันทนาการ',
       'ค่าวัสดุก่อสร้าง', 'ค่าแรงช่างรัตน์', 'ค่าแรงช่างอ้วน', 'ค่าแรงอื่นๆ/คอมมิชชั่น',
-      'เงินลงทุน', 'จ่ายค่าบัตรเครดิต', 'ค่าผ่อนรถ', 'ค่ามือถือ', 'ค่าเบี้ยประกัน'
+      'เงินลงทุน', 'จ่ายค่าบัตรเครดิต', 'ค่าผ่อนรถ', 'ค่ามือถือ', 'ค่าเบี้ยประกัน',
+      'โอนเงินระหว่างบัญชี'
     ];
     const OFFICIAL_SET = new Set(OFFICIAL_CATEGORIES);
-    const EXTRA_CATEGORIES = ['รายรับทั่วไป', 'ยอดยกมา', 'โอนเงินระหว่างบัญชี'];
+    const EXTRA_CATEGORIES = ['รายรับทั่วไป', 'ยอดยกมา'];
     const BUSINESS_SET = new Set(GROUP_MAP.business.cats);
 
     // UOB Credit Card Statement Snapshot (As of 03 Dec 2026 00:59)
@@ -1606,13 +1607,24 @@
           (state.period === 'year' && (r.Month || r.Date || '').startsWith(yk)) ||
           (state.period === 'month' && (r.Month || (r.Date || '').slice(0, 7)) === mk);
 
-        if (isTransferRow(r)) {
+        if (r.Type === 'โอนระหว่างบัญชี') {
           const target = extractTransferTarget(r.Note);
           if (map[bank].kind === 'cash') map[bank].balance -= amt;
           else map[bank].balance += amt;
           if (target && map[target]) {
             if (map[target].kind === 'cash') map[target].balance += amt;
             else map[target].balance -= amt;
+          }
+          continue;
+        }
+
+        if (r.Category === 'โอนเงินระหว่างบัญชี') {
+          if (map[bank].kind === 'credit') {
+            if (r.Type === 'รายจ่าย') map[bank].balance += amt;
+            else if (r.Type === 'รายรับ') map[bank].balance -= amt;
+          } else {
+            if (r.Type === 'รายรับ') map[bank].balance += amt;
+            else if (r.Type === 'รายจ่าย') map[bank].balance -= amt;
           }
           continue;
         }
@@ -1918,7 +1930,7 @@
           const uncat = isUncatRow(r);
           const grp = getRowGroup(r);
           const amtClass = opening ? 'opening' : transfer ? 'transfer' : (r.Type === 'รายรับ' ? 'income' : 'expense');
-          const sign = transfer ? '⇄ ' : (r.Type === 'รายรับ' ? '+' : '-');
+          const sign = transfer ? (r.Type === 'รายรับ' ? '⇄ +' : r.Type === 'รายจ่าย' ? '⇄ -' : '⇄ ') : (r.Type === 'รายรับ' ? '+' : '-');
           const primaryTitle = r.Note || r.Shop_Note || r.Category || r.Type;
           const shopNoteVal = (r.Shop_Note || '').trim();
           const timeShort = (r.Time || '').slice(0, 5);
@@ -1939,7 +1951,7 @@
                   </div>
                 </div>
                 <div class="tx-cat-note">
-                  ${!opening && !transfer ? `
+                  ${!opening && r.Type !== 'โอนระหว่างบัญชี' ? `
                     <select class="quick-cat-select ${uncat ? 'uncat' : ''}" data-quick-row="${r.row_number}">
                       ${catOptsHtml(r.Category)}
                     </select>
@@ -2017,7 +2029,7 @@
       document.getElementById('modalTitle').textContent = row ? `Edit Transaction (Row ${row.row_number})` : 'Add Transaction';
       document.getElementById('deleteBtn').style.display = row ? 'block' : 'none';
 
-      const initType = row ? (isTransferRow(row) ? 'โอนระหว่างบัญชี' : (row.Type || 'รายจ่าย')) : 'รายจ่าย';
+      const initType = row ? (row.Type === 'โอนระหว่างบัญชี' ? 'โอนระหว่างบัญชี' : (row.Type || 'รายจ่าย')) : 'รายจ่าย';
       setModalType(initType);
       document.getElementById('fAmount').value = row ? row.Amount : '';
       document.getElementById('fShopNote').value = row ? (row.Shop_Note || '') : '';
