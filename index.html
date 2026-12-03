@@ -197,16 +197,16 @@
     .icon-btn-sm.spinning { animation: spin 0.8s linear infinite; color: var(--purple); }
     @keyframes spin { to { transform: rotate(360deg); } }
 
-    /* Period Strip */
-    .period-strip {
-      flex: 0 0 auto;
-      padding: 6px 12px;
-      background: var(--bg);
-      border-bottom: 1px solid var(--line);
+    /* Overview Breakdown Footer (Month/Year/All left + Month Selector right) */
+    .breakdown-footer {
+      margin-top: 12px;
+      padding-top: 10px;
+      border-top: 1px solid var(--line);
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 8px;
+      flex-wrap: nowrap;
     }
     .mode-toggle {
       display: inline-flex;
@@ -278,7 +278,7 @@
       min-height: 0;
       overflow-y: auto;
       -webkit-overflow-scrolling: touch;
-      padding: 12px 12px calc(70px + var(--safe-bottom));
+      padding: calc(10px + var(--safe-top)) 12px calc(70px + var(--safe-bottom));
     }
     .pane::-webkit-scrollbar { width: 5px; }
     .pane::-webkit-scrollbar-thumb { background: var(--dashed); border-radius: 99px; }
@@ -1247,30 +1247,6 @@
 
   <!-- Main App -->
   <div id="appFrame" class="app-frame" data-tab="overview">
-    <header class="app-header">
-      <div class="header-left">
-        <button class="add-top-btn" id="topAddBtn">＋ Add</button>
-        <span class="sync-time" id="syncStatus">Updated --:--</span>
-      </div>
-      <div class="header-actions">
-        <div class="month-nav" id="monthNav">
-          <button id="prevMonth" aria-label="Previous">‹</button>
-          <span class="month-label" id="monthLabel">Dec 2026</span>
-          <button id="nextMonth" aria-label="Next">›</button>
-        </div>
-        <button class="icon-btn-sm" id="lockBtn" title="Lock">🔒</button>
-      </div>
-    </header>
-
-    <div class="period-strip">
-      <div class="mode-toggle" id="periodToggle">
-        <button class="mode-pill active" data-period="month">Month</button>
-        <button class="mode-pill" data-period="year">Year</button>
-        <button class="mode-pill" data-period="all">All</button>
-      </div>
-      <span class="period-sub" id="periodSub"></span>
-    </div>
-
     <div class="ptr-indicator" id="ptrIndicator">
       <span class="ptr-icon" id="ptrIcon">↓</span>
       <span id="ptrText">Pull to refresh</span>
@@ -1300,6 +1276,18 @@
             </div>
           </div>
           <div id="donutContainer"></div>
+          <div class="breakdown-footer">
+            <div class="mode-toggle" id="periodToggle">
+              <button class="mode-pill active" data-period="month">Month</button>
+              <button class="mode-pill" data-period="year">Year</button>
+              <button class="mode-pill" data-period="all">All</button>
+            </div>
+            <div class="month-nav" id="monthNav">
+              <button id="prevMonth" aria-label="Previous">‹</button>
+              <span class="month-label" id="monthLabel">Dec 2026</span>
+              <button id="nextMonth" aria-label="Next">›</button>
+            </div>
+          </div>
         </div>
 
         <!-- 2. Cashflow KPI Card -->
@@ -1543,6 +1531,7 @@
 
     function isOpeningRow(r) { return r.Category === 'ยอดยกมา'; }
     function isTransferRow(r) { return r.Type === 'โอนระหว่างบัญชี' || r.Category === 'โอนเงินระหว่างบัญชี'; }
+    function isCardPaymentRow(r) { return r.Category === 'จ่ายค่าบัตรเครดิต'; }
     function isBusinessRow(r) { return BUSINESS_SET.has(r.Category); }
 
     // Map every transaction into one of the 6 unified color groups
@@ -1638,8 +1627,10 @@
     });
 
     function updateSyncTimestamp() {
+      const el = document.getElementById('syncStatus');
+      if (!el) return;
       const d = new Date();
-      document.getElementById('syncStatus').textContent = `Updated ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+      el.textContent = `Updated ${pad(d.getHours())}:${pad(d.getMinutes())}`;
     }
 
     async function fetchRows(silent = false) {
@@ -1726,7 +1717,7 @@
             if (inPeriod && !isOpeningRow(r) && matchesScope(r)) map[bank].periodIncome += amt;
           } else if (r.Type === 'รายจ่าย') {
             map[bank].balance -= amt;
-            if (inPeriod && matchesScope(r)) map[bank].periodExpense += amt;
+            if (inPeriod && matchesScope(r) && !isCardPaymentRow(r)) map[bank].periodExpense += amt;
           }
         }
       }
@@ -1737,9 +1728,12 @@
       document.getElementById('monthLabel').textContent =
         state.period === 'year' ? `${state.year}` : `${ENG_MONTHS[state.month - 1]} ${state.year}`;
       document.getElementById('monthNav').style.visibility = state.period === 'all' ? 'hidden' : 'visible';
-      document.getElementById('periodSub').textContent =
-        state.period === 'month' ? `${ENG_MONTHS[state.month - 1]} ${state.year}` :
-        state.period === 'year' ? `Year ${state.year}` : 'All Time';
+      const periodSubEl = document.getElementById('periodSub');
+      if (periodSubEl) {
+        periodSubEl.textContent =
+          state.period === 'month' ? `${ENG_MONTHS[state.month - 1]} ${state.year}` :
+          state.period === 'year' ? `Year ${state.year}` : 'All Time';
+      }
 
       const periodRows = getPeriodRows();
       const accounts = computeAccounts();
@@ -1748,7 +1742,7 @@
       const groupTotals = Object.fromEntries(GROUPS.map(g => [g.id, 0]));
 
       for (const r of periodRows) {
-        if (isOpeningRow(r) || isTransferRow(r)) continue;
+        if (isOpeningRow(r) || isTransferRow(r) || isCardPaymentRow(r)) continue;
         const amt = Number(r.Amount) || 0;
         const grp = getRowGroup(r);
         if (groupTotals[grp.id] !== undefined) groupTotals[grp.id] += amt;
@@ -2155,7 +2149,8 @@
     function closeModal() { document.getElementById('txModal').classList.remove('open'); }
 
     document.querySelectorAll('#typeTabs .type-tab').forEach(b => b.addEventListener('click', () => setModalType(b.dataset.type)));
-    document.getElementById('topAddBtn').addEventListener('click', () => openModal(null));
+    const topAddBtnEl = document.getElementById('topAddBtn');
+    if (topAddBtnEl) topAddBtnEl.addEventListener('click', () => openModal(null));
     document.getElementById('closeModal').addEventListener('click', closeModal);
     document.getElementById('txModal').addEventListener('click', (e) => { if (e.target.id === 'txModal') closeModal(); });
 
@@ -2359,13 +2354,16 @@
       }, { passive: true });
     });
 
-    document.getElementById('lockBtn').addEventListener('click', () => {
-      sessionStorage.removeItem('raj_finance_pin');
-      state.pin = '';
-      state.pinInput = '';
-      updatePinDots();
-      document.getElementById('pinScreen').classList.remove('hidden');
-    });
+    const lockBtnEl = document.getElementById('lockBtn');
+    if (lockBtnEl) {
+      lockBtnEl.addEventListener('click', () => {
+        sessionStorage.removeItem('raj_finance_pin');
+        state.pin = '';
+        state.pinInput = '';
+        updatePinDots();
+        document.getElementById('pinScreen').classList.remove('hidden');
+      });
+    }
 
     if (state.pin) {
       document.getElementById('pinScreen').classList.add('hidden');
