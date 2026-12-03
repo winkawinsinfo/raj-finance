@@ -1503,6 +1503,7 @@
       rows: [],
       creditCardInfo: null,
       txView: 'Transactions',
+      txViewLockedByGroup: false,
       period: 'month',
       year: new Date().getFullYear(),
       month: new Date().getMonth() + 1,
@@ -1870,6 +1871,8 @@
       document.querySelectorAll('.acct-card, .cc-card').forEach(el => {
         el.onclick = () => {
           const b = el.dataset.bank;
+          state.txViewLockedByGroup = false;
+          state.filterGroup = '';
           if (b === 'UOB') {
             state.txView = 'Credit Card';
             state.filterBank = '';
@@ -1942,7 +1945,15 @@
       box.querySelectorAll('.grp-leg-row').forEach(el => {
         el.onclick = () => {
           const gid = el.dataset.grp;
-          state.filterGroup = state.filterGroup === gid ? '' : gid;
+          if (state.filterGroup === gid) {
+            state.filterGroup = '';
+            state.txViewLockedByGroup = false;
+          } else {
+            state.filterGroup = gid;
+            state.filterBank = '';
+            state.filterType = 'all';
+            state.txViewLockedByGroup = true;
+          }
           if (window.innerWidth < 640) {
             document.getElementById('appFrame').dataset.tab = 'transactions';
             syncTabUI();
@@ -1963,8 +1974,11 @@
 
     function renderTransactions(periodRows) {
       syncSlideBarUI();
-      const txOnlyCount = periodRows.filter(r => (r.sheet || 'Transactions') === 'Transactions').length;
-      const ccOnlyCount = periodRows.filter(r => r.sheet === 'Credit Card').length;
+      const baseForCounts = state.filterGroup
+        ? periodRows.filter(r => !isOpeningRow(r) && !isTransferRow(r) && !isCardPaymentRow(r) && getRowGroup(r).id === state.filterGroup)
+        : periodRows;
+      const txOnlyCount = baseForCounts.filter(r => (r.sheet || 'Transactions') === 'Transactions').length;
+      const ccOnlyCount = baseForCounts.filter(r => r.sheet === 'Credit Card').length;
       const cntTxEl = document.getElementById('cntTransactions');
       const cntCcEl = document.getElementById('cntCreditCard');
       if (cntTxEl) cntTxEl.textContent = txOnlyCount;
@@ -1973,26 +1987,31 @@
       const tagBar = document.getElementById('activeTagBar');
       const tags = [];
       if (state.filterBank) tags.push(`<span class="active-tag" data-clear="bank">Account: ${state.filterBank} ✕</span>`);
-      if (state.filterGroup) tags.push(`<span class="active-tag" data-clear="grp">Group: ${GROUP_MAP[state.filterGroup]?.label || state.filterGroup} ✕</span>`);
+      if (state.filterGroup) tags.push(`<span class="active-tag" data-clear="grp">Group: ${GROUP_MAP[state.filterGroup]?.label || state.filterGroup}${state.txViewLockedByGroup ? ' (All)' : ''} ✕</span>`);
       tagBar.style.display = tags.length ? 'flex' : 'none';
       tagBar.innerHTML = tags.join('');
       tagBar.querySelectorAll('.active-tag').forEach(el => {
         el.onclick = () => {
           if (el.dataset.clear === 'bank') state.filterBank = '';
-          if (el.dataset.clear === 'grp') state.filterGroup = '';
+          if (el.dataset.clear === 'grp') { state.filterGroup = ''; state.txViewLockedByGroup = false; }
           renderAll();
         };
       });
 
       const filtered = periodRows.filter(r => {
         const rowSheet = r.sheet || 'Transactions';
-        if (rowSheet !== state.txView) return false;
+        if (!(state.filterGroup && state.txViewLockedByGroup)) {
+          if (rowSheet !== state.txView) return false;
+        }
         if (state.filterType === 'uncat' && !isUncatRow(r)) return false;
         if (state.filterType === 'รายจ่าย' && (r.Type !== 'รายจ่าย' || isTransferRow(r))) return false;
         if (state.filterType === 'รายรับ' && (r.Type !== 'รายรับ' || isOpeningRow(r) || isTransferRow(r))) return false;
         if (state.filterType === 'โอนระหว่างบัญชี' && !isTransferRow(r)) return false;
         if (state.filterBank && r.Bank !== state.filterBank) return false;
-        if (state.filterGroup && getRowGroup(r).id !== state.filterGroup) return false;
+        if (state.filterGroup) {
+          if (isOpeningRow(r) || isTransferRow(r) || isCardPaymentRow(r)) return false;
+          if (getRowGroup(r).id !== state.filterGroup) return false;
+        }
         return true;
       });
 
@@ -2275,7 +2294,7 @@
     // Transactions vs Credit Card Slide Bar (click + left/right swipe)
     const txSlideBar = document.getElementById('txSlideBar');
     function setTxView(view) {
-      if (state.txView === view) return;
+      state.txViewLockedByGroup = false;
       state.txView = view;
       if (view === 'Credit Card') state.filterBank = '';
       renderTransactions(getPeriodRows());
