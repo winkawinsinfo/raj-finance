@@ -658,6 +658,30 @@
       flex-shrink: 0;
     }
 
+    /* Pull-to-Refresh Indicator */
+    .ptr-indicator {
+      flex: 0 0 auto;
+      height: 0;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      background: var(--bg);
+      color: var(--accent-ink);
+      font-size: 12px;
+      font-weight: 700;
+      transition: height 0.18s ease;
+    }
+    .ptr-indicator.pulling { transition: none; }
+    .ptr-indicator .ptr-icon {
+      display: inline-block;
+      font-size: 14px;
+      transition: transform 0.18s ease;
+    }
+    .ptr-indicator.ready .ptr-icon { transform: rotate(180deg); }
+    .ptr-indicator.refreshing .ptr-icon { animation: spin 0.75s linear infinite; }
+
     /* Transactions Filter Bar */
     .tx-controls {
       display: flex;
@@ -665,19 +689,66 @@
       gap: 7px;
       margin-bottom: 10px;
     }
-    .search-input {
+    .tx-slide-bar {
+      position: relative;
       width: 100%;
-      height: 36px;
-      border-radius: 10px;
+      height: 38px;
+      border-radius: 11px;
       border: 1px solid var(--line);
       background: var(--surface);
-      padding: 0 11px;
-      font-family: var(--font-ui);
-      font-size: 13px;
-      color: var(--ink);
-      outline: none;
+      padding: 3px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      align-items: center;
+      user-select: none;
+      touch-action: pan-y;
+      cursor: pointer;
     }
-    .search-input:focus { border-color: var(--accent); }
+    .tx-slide-thumb {
+      position: absolute;
+      top: 3px;
+      left: 3px;
+      width: calc(50% - 3px);
+      height: calc(100% - 6px);
+      border-radius: 8px;
+      background: var(--accent);
+      transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+      pointer-events: none;
+      box-shadow: 0 2px 6px rgba(0, 177, 79, 0.22);
+    }
+    .tx-slide-bar[data-view="Credit Card"] .tx-slide-thumb {
+      transform: translateX(100%);
+    }
+    .tx-slide-opt {
+      position: relative;
+      z-index: 1;
+      border: none;
+      background: transparent;
+      height: 100%;
+      font-family: var(--font-ui);
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--ink-soft);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      cursor: pointer;
+      transition: color 0.18s;
+    }
+    .tx-slide-opt.active { color: #FFFFFF; }
+    .tx-slide-cnt {
+      font-size: 10.5px;
+      font-weight: 700;
+      padding: 0 6px;
+      border-radius: 99px;
+      background: var(--bg);
+      color: var(--ink-soft);
+    }
+    .tx-slide-opt.active .tx-slide-cnt {
+      background: rgba(255, 255, 255, 0.24);
+      color: #FFFFFF;
+    }
     .filter-chips {
       display: flex;
       gap: 5px;
@@ -1187,7 +1258,6 @@
           <span class="month-label" id="monthLabel">Dec 2026</span>
           <button id="nextMonth" aria-label="Next">›</button>
         </div>
-        <button class="icon-btn-sm" id="refreshBtn" title="Refresh">↻</button>
         <button class="icon-btn-sm" id="lockBtn" title="Lock">🔒</button>
       </div>
     </header>
@@ -1199,6 +1269,11 @@
         <button class="mode-pill" data-period="all">All</button>
       </div>
       <span class="period-sub" id="periodSub"></span>
+    </div>
+
+    <div class="ptr-indicator" id="ptrIndicator">
+      <span class="ptr-icon" id="ptrIcon">↓</span>
+      <span id="ptrText">Pull to refresh</span>
     </div>
 
     <div class="main-layout">
@@ -1264,7 +1339,17 @@
       <!-- Right / Transactions Pane -->
       <section class="pane pane-transactions" id="paneTransactions">
         <div class="tx-controls">
-          <input type="search" id="searchInput" class="search-input" placeholder="Search shop, note, bank, category..." />
+          <div class="tx-slide-bar" id="txSlideBar" data-view="Transactions" role="tablist" aria-label="Transaction source">
+            <div class="tx-slide-thumb"></div>
+            <button type="button" class="tx-slide-opt active" data-view="Transactions">
+              <span>Transactions</span>
+              <span class="tx-slide-cnt num" id="cntTransactions">0</span>
+            </button>
+            <button type="button" class="tx-slide-opt" data-view="Credit Card">
+              <span>Credit Card</span>
+              <span class="tx-slide-cnt num" id="cntCreditCard">0</span>
+            </button>
+          </div>
           <div class="filter-chips" id="filterChips">
             <button class="chip active" data-filter="all">All</button>
             <button class="chip warn" data-filter="uncat">Uncategorized <span class="chip-badge" id="uncatBadge">0</span></button>
@@ -1403,16 +1488,16 @@
     const EXTRA_CATEGORIES = ['รายรับทั่วไป', 'ยอดยกมา'];
     const BUSINESS_SET = new Set(GROUP_MAP.business.cats);
 
-    // UOB Credit Card Statement Snapshot (As of 03 Dec 2026 00:59)
-    const UOB_SNAPSHOT = {
-      cardName: 'UOB PRIVI MILES',
+    // Default UOB Credit Card Snapshot (auto-overridden by live Credit_Card_Info sheet via API)
+    const DEFAULT_UOB_SNAPSHOT = {
+      cardName: 'UOB PRIVI MILES GENERIC',
       cardNumber: '4033-xxxx-xxxx-9685',
-      asOfIso: '2026-12-03 00:59:00',
-      asOfLabel: '03 Dec 2026 00:59',
-      amountUsed: 114232.46,
-      dueThisMonth: 111238.22,
-      limitLeft: 196387.00,
-      minPayment: 18937.18,
+      asOfIso: '2026-12-03 18:05:00',
+      asOfLabel: '03 Dec 2026 06:05 PM',
+      amountUsed: 1337.04,
+      dueThisMonth: 0.00,
+      limitLeft: 310387.00,
+      minPayment: 0.00,
       dueDate: '18 Dec 2026'
     };
 
@@ -1428,6 +1513,8 @@
     const state = {
       pin: sessionStorage.getItem('raj_finance_pin') || '',
       rows: [],
+      creditCardInfo: null,
+      txView: 'Transactions',
       period: 'month',
       year: new Date().getFullYear(),
       month: new Date().getMonth() + 1,
@@ -1436,7 +1523,6 @@
       filterType: 'all',
       filterBank: '',
       filterGroup: '',
-      search: '',
       editingRow: null,
       modalType: 'รายจ่าย',
       pinInput: ''
@@ -1516,7 +1602,8 @@
         const res = await callApi('list', {}, state.pinInput);
         state.pin = state.pinInput;
         sessionStorage.setItem('raj_finance_pin', state.pin);
-        state.rows = res.rows || [];
+        state.rows = (res.rows || []).map(r => ({ ...r, sheet: r.sheet || (r.Bank === 'UOB' ? 'Credit Card' : 'Transactions') }));
+        if (res.creditCardInfo) state.creditCardInfo = res.creditCardInfo;
         document.getElementById('pinScreen').classList.add('hidden');
         state.pinInput = '';
         updatePinDots();
@@ -1556,11 +1643,10 @@
     }
 
     async function fetchRows(silent = false) {
-      const btn = document.getElementById('refreshBtn');
-      btn.classList.add('spinning');
       try {
         const res = await callApi('list');
-        state.rows = res.rows || [];
+        state.rows = (res.rows || []).map(r => ({ ...r, sheet: r.sheet || (r.Bank === 'UOB' ? 'Credit Card' : 'Transactions') }));
+        if (res.creditCardInfo) state.creditCardInfo = res.creditCardInfo;
         renderAll();
         updateSyncTimestamp();
         if (!silent) showToast('Synced latest data');
@@ -1572,8 +1658,6 @@
         } else {
           showToast('Sync failed: ' + e.message, true);
         }
-      } finally {
-        btn.classList.remove('spinning');
       }
     }
 
@@ -1713,11 +1797,12 @@
       // Render Hero Donut Chart (Expense/Saving 5 groups only; Income shown as green subline above)
       renderHeroDonut(groupTotals, outTotal);
 
-      // Compute UOB live delta after statement snapshot (2026-12-03 00:59:00)
+      // Compute UOB live delta after statement snapshot (loaded from Credit_Card_Info sheet or default)
+      const uobSnap = state.creditCardInfo || DEFAULT_UOB_SNAPSHOT;
       let uobDelta = 0;
       for (const r of state.rows) {
         const ts = `${r.Date || ''} ${r.Time || '00:00:00'}`;
-        if (ts <= UOB_SNAPSHOT.asOfIso) continue;
+        if (ts <= uobSnap.asOfIso) continue;
         const amt = Number(r.Amount) || 0;
         if (r.Bank === 'UOB' && !isTransferRow(r)) {
           if (r.Type === 'รายจ่าย') uobDelta += amt;
@@ -1726,8 +1811,8 @@
           uobDelta -= amt;
         }
       }
-      const uobAmountUsed = UOB_SNAPSHOT.amountUsed + uobDelta;
-      const uobLimitLeft = UOB_SNAPSHOT.limitLeft - uobDelta;
+      const uobAmountUsed = Number(uobSnap.amountUsed || 0) + uobDelta;
+      const uobLimitLeft = Number(uobSnap.limitLeft || 0) - uobDelta;
 
       // Render Accounts
       const cashAccts = accounts.filter(a => a.kind === 'cash');
@@ -1753,10 +1838,10 @@
           <span>Credit Cards</span>
           <span class="group-total num" style="color:var(--purple-hover)">${fmtBaht(uobAmountUsed)}</span>
         </div>
-        <div class="cc-card ${state.filterBank === 'UOB' ? 'active-filter' : ''}" data-bank="UOB">
+        <div class="cc-card ${state.txView === 'Credit Card' && state.filterBank === 'UOB' ? 'active-filter' : ''}" data-bank="UOB">
           <div class="cc-head">
-            <span class="cc-title">${UOB_SNAPSHOT.cardName}</span>
-            <span class="cc-num-tag">${UOB_SNAPSHOT.cardNumber}</span>
+            <span class="cc-title">${escapeHtml(uobSnap.cardName)}</span>
+            <span class="cc-num-tag">${escapeHtml(uobSnap.cardNumber)}</span>
           </div>
           <div class="cc-grid">
             <div class="cc-metric">
@@ -1769,20 +1854,20 @@
             </div>
             <div class="cc-metric">
               <div class="cc-lbl">Due This Month</div>
-              <div class="cc-val num">${fmtBaht(UOB_SNAPSHOT.dueThisMonth)}</div>
+              <div class="cc-val num">${fmtBaht(uobSnap.dueThisMonth)}</div>
             </div>
             <div class="cc-metric">
               <div class="cc-lbl">Min. Payment</div>
-              <div class="cc-val num">${fmtBaht(UOB_SNAPSHOT.minPayment)}</div>
+              <div class="cc-val num">${fmtBaht(uobSnap.minPayment)}</div>
             </div>
             <div class="cc-metric">
               <div class="cc-lbl">Due Date</div>
-              <div class="cc-val due num">${UOB_SNAPSHOT.dueDate}</div>
+              <div class="cc-val due num">${escapeHtml(uobSnap.dueDate)}</div>
             </div>
           </div>
           <div class="cc-foot">
-            <span>Statement as of ${UOB_SNAPSHOT.asOfLabel}</span>
-            <span>Tap to filter UOB</span>
+            <span>Statement as of ${escapeHtml(uobSnap.asOfLabel)}</span>
+            <span>Tap to view Credit Card</span>
           </div>
         </div>
       `;
@@ -1791,7 +1876,13 @@
       document.querySelectorAll('.acct-card, .cc-card').forEach(el => {
         el.onclick = () => {
           const b = el.dataset.bank;
-          state.filterBank = state.filterBank === b ? '' : b;
+          if (b === 'UOB') {
+            state.txView = 'Credit Card';
+            state.filterBank = '';
+          } else {
+            state.txView = 'Transactions';
+            state.filterBank = state.filterBank === b ? '' : b;
+          }
           if (window.innerWidth < 640) {
             document.getElementById('appFrame').dataset.tab = 'transactions';
             syncTabUI();
@@ -1867,7 +1958,24 @@
       });
     }
 
+    function syncSlideBarUI() {
+      const bar = document.getElementById('txSlideBar');
+      if (!bar) return;
+      bar.dataset.view = state.txView;
+      bar.querySelectorAll('.tx-slide-opt').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.view === state.txView);
+      });
+    }
+
     function renderTransactions(periodRows) {
+      syncSlideBarUI();
+      const txOnlyCount = periodRows.filter(r => (r.sheet || 'Transactions') === 'Transactions').length;
+      const ccOnlyCount = periodRows.filter(r => r.sheet === 'Credit Card').length;
+      const cntTxEl = document.getElementById('cntTransactions');
+      const cntCcEl = document.getElementById('cntCreditCard');
+      if (cntTxEl) cntTxEl.textContent = txOnlyCount;
+      if (cntCcEl) cntCcEl.textContent = ccOnlyCount;
+
       const tagBar = document.getElementById('activeTagBar');
       const tags = [];
       if (state.filterBank) tags.push(`<span class="active-tag" data-clear="bank">Account: ${state.filterBank} ✕</span>`);
@@ -1882,18 +1990,15 @@
         };
       });
 
-      const q = state.search.trim().toLowerCase();
       const filtered = periodRows.filter(r => {
+        const rowSheet = r.sheet || 'Transactions';
+        if (rowSheet !== state.txView) return false;
         if (state.filterType === 'uncat' && !isUncatRow(r)) return false;
         if (state.filterType === 'รายจ่าย' && (r.Type !== 'รายจ่าย' || isTransferRow(r))) return false;
         if (state.filterType === 'รายรับ' && (r.Type !== 'รายรับ' || isOpeningRow(r) || isTransferRow(r))) return false;
         if (state.filterType === 'โอนระหว่างบัญชี' && !isTransferRow(r)) return false;
         if (state.filterBank && r.Bank !== state.filterBank) return false;
         if (state.filterGroup && getRowGroup(r).id !== state.filterGroup) return false;
-        if (q) {
-          const hay = `${r.Shop_Note} ${r.Note} ${r.Bank} ${r.Category} ${r.Amount} ${r.Date} ${r.Account}`.toLowerCase();
-          if (!hay.includes(q)) return false;
-        }
         return true;
       });
 
@@ -1901,7 +2006,7 @@
 
       const container = document.getElementById('txListContainer');
       if (!filtered.length) {
-        container.innerHTML = `<div class="empty-state">No matching transactions</div>`;
+        container.innerHTML = `<div class="empty-state">No matching ${state.txView === 'Credit Card' ? 'credit card' : ''} transactions</div>`;
         return;
       }
 
@@ -1934,9 +2039,10 @@
           const primaryTitle = r.Note || r.Shop_Note || r.Category || r.Type;
           const shopNoteVal = (r.Shop_Note || '').trim();
           const timeShort = (r.Time || '').slice(0, 5);
+          const rSheet = escapeHtml(r.sheet || 'Transactions');
 
           return `
-            <div class="tx-row" data-row="${r.row_number}">
+            <div class="tx-row" data-sheet="${rSheet}" data-row="${r.row_number}">
               <div class="tx-cat-bar" style="background:${grp.color}"></div>
               <div class="tx-main">
                 <div class="tx-top">
@@ -1952,7 +2058,7 @@
                 </div>
                 <div class="tx-cat-note">
                   ${!opening && r.Type !== 'โอนระหว่างบัญชี' ? `
-                    <select class="quick-cat-select ${uncat ? 'uncat' : ''}" data-quick-row="${r.row_number}">
+                    <select class="quick-cat-select ${uncat ? 'uncat' : ''}" data-quick-sheet="${rSheet}" data-quick-row="${r.row_number}">
                       ${catOptsHtml(r.Category)}
                     </select>
                   ` : `<span class="bank-pill">${escapeHtml(r.Category)}</span>`}
@@ -1977,12 +2083,13 @@
         sel.addEventListener('change', async (e) => {
           e.stopPropagation();
           const rowNum = Number(sel.dataset.quickRow);
-          const row = state.rows.find(x => x.row_number === rowNum);
+          const rowSheet = sel.dataset.quickSheet || 'Transactions';
+          const row = state.rows.find(x => x.row_number === rowNum && (x.sheet || 'Transactions') === rowSheet);
           if (!row) return;
           const newCat = sel.value;
           sel.disabled = true;
           try {
-            await callApi('update', { ...row, Category: newCat });
+            await callApi('update', { ...row, sheet: rowSheet, Category: newCat });
             row.Category = newCat;
             showToast(`Category updated to "${newCat}"`);
             renderAll();
@@ -1996,7 +2103,8 @@
       container.querySelectorAll('.tx-row').forEach(el => {
         el.addEventListener('click', () => {
           const rowNum = Number(el.dataset.row);
-          const row = state.rows.find(x => x.row_number === rowNum);
+          const rowSheet = el.dataset.sheet || 'Transactions';
+          const row = state.rows.find(x => x.row_number === rowNum && (x.sheet || 'Transactions') === rowSheet);
           if (row) openModal(row);
         });
       });
@@ -2068,8 +2176,13 @@
         if (!note.includes('[Transfer ->')) note = note ? `${tag} ${note}` : `${tag} Transfer ${bank} to ${toBank}`;
       }
 
+      const targetSheet = state.editingRow
+        ? (state.editingRow.sheet || 'Transactions')
+        : (bank === 'UOB' ? 'Credit Card' : 'Transactions');
+
       const acctMap = { KBank: 'x5982', UOB: 'x9685', SCB: '', 'เงินสด': '' };
       const payload = {
+        sheet: targetSheet,
         Date: dateStr,
         Time: timeStr.length === 5 ? `${timeStr}:00` : timeStr,
         Month: dateStr.slice(0, 7),
@@ -2112,7 +2225,7 @@
       const btn = document.getElementById('deleteBtn');
       btn.disabled = true;
       try {
-        await callApi('delete', { row_number: state.editingRow.row_number });
+        await callApi('delete', { sheet: state.editingRow.sheet || 'Transactions', row_number: state.editingRow.row_number });
         showToast('Transaction deleted');
         closeModal();
         await fetchRows(true);
@@ -2164,12 +2277,88 @@
       c.addEventListener('click', () => { state.filterType = c.dataset.filter; renderAll(); });
     });
 
-    document.getElementById('searchInput').addEventListener('input', (e) => {
-      state.search = e.target.value;
+    // Transactions vs Credit Card Slide Bar (click + left/right swipe)
+    const txSlideBar = document.getElementById('txSlideBar');
+    function setTxView(view) {
+      if (state.txView === view) return;
+      state.txView = view;
+      if (view === 'Credit Card') state.filterBank = '';
       renderTransactions(getPeriodRows());
+    }
+    txSlideBar.querySelectorAll('.tx-slide-opt').forEach(btn => {
+      btn.addEventListener('click', () => setTxView(btn.dataset.view));
+    });
+    let slideStartX = null;
+    txSlideBar.addEventListener('touchstart', (e) => {
+      slideStartX = e.touches[0].clientX;
+    }, { passive: true });
+    txSlideBar.addEventListener('touchend', (e) => {
+      if (slideStartX === null) return;
+      const dx = e.changedTouches[0].clientX - slideStartX;
+      slideStartX = null;
+      if (dx > 28) setTxView('Credit Card');
+      else if (dx < -28) setTxView('Transactions');
+    }, { passive: true });
+
+    // Pull-to-Refresh on all scrollable panes
+    const ptrEl = document.getElementById('ptrIndicator');
+    const ptrIcon = document.getElementById('ptrIcon');
+    const ptrText = document.getElementById('ptrText');
+    let ptrStartY = null;
+    let ptrPullDist = 0;
+    let ptrBusy = false;
+    const PTR_THRESHOLD = 62;
+
+    document.querySelectorAll('.pane').forEach(pane => {
+      pane.addEventListener('touchstart', (e) => {
+        if (ptrBusy || pane.scrollTop > 0) { ptrStartY = null; return; }
+        ptrStartY = e.touches[0].clientY;
+        ptrPullDist = 0;
+      }, { passive: true });
+
+      pane.addEventListener('touchmove', (e) => {
+        if (ptrBusy || ptrStartY === null) return;
+        if (pane.scrollTop > 0) { ptrStartY = null; return; }
+        const dy = e.touches[0].clientY - ptrStartY;
+        if (dy > 8) {
+          ptrPullDist = Math.min(84, (dy - 8) * 0.55);
+          ptrEl.classList.add('pulling');
+          ptrEl.style.height = `${ptrPullDist}px`;
+          if (ptrPullDist >= PTR_THRESHOLD) {
+            ptrEl.classList.add('ready');
+            ptrIcon.textContent = '↓';
+            ptrText.textContent = 'Release to refresh';
+          } else {
+            ptrEl.classList.remove('ready');
+            ptrIcon.textContent = '↓';
+            ptrText.textContent = 'Pull to refresh';
+          }
+        }
+      }, { passive: true });
+
+      pane.addEventListener('touchend', async () => {
+        if (ptrStartY === null) return;
+        ptrStartY = null;
+        ptrEl.classList.remove('pulling');
+        if (ptrPullDist >= PTR_THRESHOLD && !ptrBusy) {
+          ptrBusy = true;
+          ptrEl.classList.remove('ready');
+          ptrEl.classList.add('refreshing');
+          ptrEl.style.height = '42px';
+          ptrIcon.textContent = '↻';
+          ptrText.textContent = 'Refreshing...';
+          await fetchRows(false);
+          ptrEl.classList.remove('refreshing');
+          ptrEl.style.height = '0px';
+          ptrBusy = false;
+        } else {
+          ptrEl.classList.remove('ready');
+          ptrEl.style.height = '0px';
+        }
+        ptrPullDist = 0;
+      }, { passive: true });
     });
 
-    document.getElementById('refreshBtn').addEventListener('click', () => fetchRows(false));
     document.getElementById('lockBtn').addEventListener('click', () => {
       sessionStorage.removeItem('raj_finance_pin');
       state.pin = '';
