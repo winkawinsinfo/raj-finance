@@ -3152,10 +3152,66 @@
       }
     });
 
-    function syncTabUI() {
+    function syncTabUI(skipHistory = false) {
       const cur = document.getElementById('appFrame').dataset.tab;
       document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.go === cur));
+      if (!skipHistory && cur !== 'daily') {
+        if (!history.state || history.state.tab !== cur) {
+          history.pushState({ tab: cur }, '');
+        }
+      }
     }
+    function goHomeTab() {
+      const frame = document.getElementById('appFrame');
+      if (frame.dataset.tab === 'daily') return;
+      frame.dataset.tab = 'daily';
+      state.filterBank = '';
+      state.filterGroup = '';
+      syncTabUI(true);
+      renderAll();
+    }
+    // Seed initial history entry for Daily home tab
+    if (!history.state || !history.state.tab) {
+      history.replaceState({ tab: 'daily' }, '');
+    }
+    // System edge swipe-to-go-back (Android / Z Fold8 / Browser back gesture)
+    window.addEventListener('popstate', () => {
+      const txModalEl = document.getElementById('txModal');
+      const catModalEl = document.getElementById('catModal');
+      if (txModalEl && txModalEl.classList.contains('open')) {
+        closeModal();
+        history.pushState({ tab: document.getElementById('appFrame').dataset.tab }, '');
+        return;
+      }
+      if (catModalEl && catModalEl.classList.contains('open')) {
+        catModalEl.classList.remove('open');
+        history.pushState({ tab: document.getElementById('appFrame').dataset.tab }, '');
+        return;
+      }
+      if (document.getElementById('appFrame').dataset.tab !== 'daily') {
+        goHomeTab();
+      }
+    });
+    // In-page horizontal swipe right to return to Daily home tab
+    let backSwipeX = null;
+    let backSwipeY = null;
+    document.querySelector('.main-layout').addEventListener('touchstart', (e) => {
+      if (document.getElementById('appFrame').dataset.tab === 'daily') { backSwipeX = null; return; }
+      if (e.target.closest('#txSlideBar, #filterChips, input, select, textarea')) { backSwipeX = null; return; }
+      backSwipeX = e.touches[0].clientX;
+      backSwipeY = e.touches[0].clientY;
+    }, { passive: true });
+    document.querySelector('.main-layout').addEventListener('touchend', (e) => {
+      if (backSwipeX === null) return;
+      const dx = e.changedTouches[0].clientX - backSwipeX;
+      const dy = Math.abs(e.changedTouches[0].clientY - backSwipeY);
+      backSwipeX = null;
+      backSwipeY = null;
+      if (dx > 75 && dx > dy * 1.8) {
+        goHomeTab();
+      }
+    }, { passive: true });
+
     function syncFilterChips() {
       document.querySelectorAll('#filterChips .chip').forEach(c => c.classList.toggle('active', c.dataset.filter === state.filterType));
     }
