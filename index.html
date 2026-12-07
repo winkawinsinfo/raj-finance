@@ -81,7 +81,7 @@
       display: flex;
       flex-direction: column;
       height: 100dvh;
-      max-width: 1180px;
+      max-width: 680px;
       margin: 0 auto;
       background: var(--bg);
       position: relative;
@@ -283,28 +283,366 @@
     .pane::-webkit-scrollbar { width: 5px; }
     .pane::-webkit-scrollbar-thumb { background: var(--dashed); border-radius: 99px; }
 
-    /* Cover Screen Tabs (<640px) */
-    .pane-overview, .pane-transactions, .pane-accounts { display: none; }
+    /* Unified 4-Tab Views (Daily / Overview / Transactions / Accounts) */
+    .pane-daily, .pane-overview, .pane-transactions, .pane-accounts { display: none; }
+    .app-frame[data-tab="daily"] .pane-daily { display: block; }
     .app-frame[data-tab="overview"] .pane-overview { display: block; }
     .app-frame[data-tab="transactions"] .pane-transactions { display: block; }
     .app-frame[data-tab="accounts"] .pane-accounts { display: block; }
 
-    /* Unfolded Main Screen (>=640px) — 2-Column Split View */
     @media (min-width: 640px) {
-      .main-layout { flex-direction: row; }
-      .pane { padding: 14px 14px 28px; }
-      .pane-overview {
-        display: block !important;
-        flex: 0 0 47%;
-        max-width: 500px;
-        border-right: 1px solid var(--line);
+      .app-frame {
+        box-shadow: 0 0 0 1px var(--line), 0 12px 40px rgba(43, 39, 35, 0.12);
       }
-      .pane-transactions {
-        display: block !important;
-        flex: 1 1 53%;
+      .pane { padding: calc(14px + var(--safe-top)) 16px calc(76px + var(--safe-bottom)); }
+      .bottom-tabbar {
+        max-width: 680px;
+        left: 50%;
+        right: auto;
+        width: 100%;
+        transform: translateX(-50%);
       }
-      .pane-accounts { display: none !important; }
-      .bottom-tabbar { display: none !important; }
+    }
+
+    /* Daily Mission Card */
+    .mission-card {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 14px;
+      margin-bottom: 12px;
+    }
+    .mission-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .mission-title-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 1px;
+    }
+    .mission-sub {
+      font-size: 11px;
+      color: var(--ink-soft);
+    }
+    .budget-edit-btn {
+      border: 1px solid var(--line);
+      background: var(--bg);
+      color: var(--ink);
+      font-family: var(--font-ui);
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 5px 10px;
+      border-radius: 9px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      white-space: nowrap;
+    }
+    .budget-edit-btn:hover { border-color: var(--accent); color: var(--accent-ink); background: var(--accent-soft); }
+    .budget-editor {
+      display: none;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 10px;
+      padding: 8px 10px;
+      background: var(--bg);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+    }
+    .budget-editor.open { display: flex; }
+    .budget-editor input {
+      flex: 1;
+      height: 34px;
+      border-radius: 8px;
+      border: 1px solid var(--line);
+      background: var(--surface);
+      padding: 0 10px;
+      font-family: var(--font-num);
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--ink);
+      outline: none;
+    }
+    .budget-editor input:focus { border-color: var(--accent); }
+    .budget-save-btn {
+      height: 34px;
+      padding: 0 14px;
+      border-radius: 8px;
+      border: none;
+      background: var(--accent);
+      color: #FFFFFF;
+      font-family: var(--font-ui);
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .mission-readout {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 8px;
+    }
+    .mission-amount {
+      font-size: 24px;
+      font-weight: 700;
+      line-height: 1.15;
+    }
+    .mission-amount.pass { color: var(--accent); }
+    .mission-amount.over { color: var(--expense-red); }
+    .mission-amount .slash {
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--ink-soft);
+      margin: 0 3px;
+    }
+    .mission-amount .limit-txt {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--ink);
+    }
+    .mission-pill {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 99px;
+    }
+    .mission-pill.pass { background: var(--accent-soft); color: var(--accent-ink); }
+    .mission-pill.over { background: #FDECEC; color: var(--expense-red); }
+    .mission-bar-track {
+      height: 9px;
+      border-radius: 99px;
+      background: #E8EFEA;
+      overflow: hidden;
+    }
+    .mission-bar-fill {
+      height: 100%;
+      border-radius: 99px;
+      transition: width 0.25s ease, background 0.2s ease;
+    }
+    .mission-bar-fill.pass { background: var(--accent); }
+    .mission-bar-fill.over { background: var(--expense-red); }
+
+    /* Reference-style Daily Calendar Section */
+    .cal-month-header {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 22px;
+      margin: 4px 0 12px;
+    }
+    .cal-nav-arrow {
+      border: none;
+      background: transparent;
+      color: var(--ink-soft);
+      font-size: 22px;
+      font-weight: 400;
+      width: 32px;
+      height: 32px;
+      border-radius: 99px;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+      transition: background 0.15s, color 0.15s;
+    }
+    .cal-nav-arrow:hover { background: var(--line); color: var(--ink); }
+    .cal-month-title {
+      font-size: 19px;
+      font-weight: 700;
+      color: #005C29;
+      letter-spacing: -0.2px;
+      min-width: 150px;
+      text-align: center;
+    }
+    .cal-weekdays-bar {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      text-align: center;
+      font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: 0.6px;
+      color: var(--ink-soft);
+      margin-bottom: 10px;
+      padding: 0 10px;
+    }
+    .cal-ref-card {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      padding: 16px 12px 14px;
+      margin-bottom: 10px;
+      box-shadow: 0 4px 18px rgba(17, 36, 24, 0.04);
+    }
+    .cal-stats-header {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr 1fr;
+      gap: 8px;
+      padding: 0 4px 14px;
+    }
+    .cal-stat-col {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .cal-stat-lbl {
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--ink-soft);
+    }
+    .cal-stat-main {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--ink);
+      line-height: 1.1;
+    }
+    .cal-stat-main .unit {
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--ink);
+    }
+    .cal-ring-icon {
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      border: 3.5px solid var(--accent);
+      flex-shrink: 0;
+    }
+
+    /* Week rows with continuous mint band & solid circles */
+    .cal-weeks-wrap {
+      display: flex;
+      flex-direction: column;
+    }
+    .cal-week-row {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      padding: 10px 0 12px;
+      border-top: 1px solid #EEF2F0;
+    }
+    .cal-week-row:first-child { border-top: none; padding-top: 4px; }
+    .cal-week-row:last-child { padding-bottom: 2px; }
+    .cal-day-col {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      cursor: pointer;
+      user-select: none;
+    }
+    .cal-day-col.empty { cursor: default; pointer-events: none; }
+    .cal-day-col.future { cursor: default; }
+    .cal-date-label {
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--ink-soft);
+      margin-bottom: 4px;
+      line-height: 1.2;
+      padding: 1px 6px;
+      border-radius: 99px;
+      transition: background 0.15s, color 0.15s;
+    }
+    .cal-day-col.today .cal-date-label {
+      color: #006B31;
+      font-weight: 700;
+    }
+    .cal-day-col.selected .cal-date-label {
+      background: var(--ink);
+      color: #FFFFFF;
+      font-weight: 700;
+    }
+    .cal-band-slot {
+      width: 100%;
+      height: 32px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+    }
+    .cal-band-slot.in-month {
+      background: #E2F7EA;
+    }
+    .cal-band-slot.band-start {
+      border-top-left-radius: 16px;
+      border-bottom-left-radius: 16px;
+    }
+    .cal-band-slot.band-end {
+      border-top-right-radius: 16px;
+      border-bottom-right-radius: 16px;
+    }
+    .cal-band-slot.future-slot {
+      background: transparent;
+    }
+    .cal-dot-circle {
+      width: 28px;
+      height: 28px;
+      flex-shrink: 0;
+      border-radius: 50%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 9px;
+      font-weight: 700;
+      letter-spacing: -0.3px;
+      color: #FFFFFF;
+      line-height: 1;
+      transition: transform 0.12s;
+    }
+    .cal-day-col:active .cal-dot-circle { transform: scale(0.92); }
+    .cal-dot-circle.pass { background: #00B14F; }
+    .cal-dot-circle.over { background: #9DA4A1; }
+    .cal-dot-circle.future {
+      background: transparent;
+      border: 5.5px solid #E3E6E5;
+      color: transparent;
+    }
+
+    /* Selected Day Detail Card */
+    .day-detail-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+    .day-detail-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 0;
+      border-top: 1px solid var(--line);
+    }
+    .day-detail-item:first-of-type { border-top: none; padding-top: 2px; }
+    .day-detail-left { min-width: 0; }
+    .day-detail-title {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--ink);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .day-detail-meta {
+      font-size: 10.5px;
+      color: var(--ink-soft);
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      margin-top: 2px;
+    }
+    .day-detail-amt {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--expense-red);
+      white-space: nowrap;
     }
 
     /* Cards */
@@ -946,7 +1284,7 @@
       background: var(--surface);
       border-top: 1px solid var(--line);
       display: grid;
-      grid-template-columns: repeat(3, 1fr);
+      grid-template-columns: repeat(4, 1fr);
       z-index: 30;
     }
     .tab-btn {
@@ -1254,14 +1592,93 @@
   </div>
 
   <!-- Main App -->
-  <div id="appFrame" class="app-frame" data-tab="overview">
+  <div id="appFrame" class="app-frame" data-tab="daily">
     <div class="ptr-indicator" id="ptrIndicator">
       <span class="ptr-icon" id="ptrIcon">↓</span>
       <span id="ptrText">Pull to refresh</span>
     </div>
 
     <div class="main-layout">
-      <!-- Left / Overview Pane: BIG DONUT CHART FIRST -->
+      <!-- Tab 1: Daily Mission & Reference-style Calendar -->
+      <section class="pane pane-daily" id="paneDaily">
+        <!-- 1. Today's Mission Card -->
+        <div class="mission-card">
+          <div class="mission-head">
+            <div class="mission-title-wrap">
+              <h3 class="card-title">Daily Mission</h3>
+              <span class="mission-sub">Lifestyle &amp; Personal + Food &amp; Transport</span>
+            </div>
+            <button type="button" class="budget-edit-btn" id="toggleBudgetEdit">Limit: <span id="budgetBtnVal">600</span> Baht</button>
+          </div>
+          <div class="budget-editor" id="budgetEditor">
+            <input type="number" id="dailyBudgetInput" min="1" step="50" inputmode="decimal" placeholder="Daily limit (Baht)" />
+            <button type="button" class="budget-save-btn" id="saveBudgetBtn">Save</button>
+          </div>
+          <div class="mission-readout">
+            <div class="mission-amount num pass" id="todayMissionAmt">
+              <span id="todaySpentNum">0.00</span><span class="slash">/</span><span class="limit-txt" id="todayLimitNum">600.00 Baht</span>
+            </div>
+            <span class="mission-pill pass num" id="todayStatusPill">600.00 Baht left</span>
+          </div>
+          <div class="mission-bar-track">
+            <div class="mission-bar-fill pass" id="todayMissionBar" style="width:0%"></div>
+          </div>
+        </div>
+
+        <!-- 2. Reference-style Month Header + Weekdays + Card -->
+        <div class="cal-month-header">
+          <button type="button" class="cal-nav-arrow" id="calPrevMonth" aria-label="Previous">‹</button>
+          <div class="cal-month-title" id="calMonthLabel">December '26</div>
+          <button type="button" class="cal-nav-arrow" id="calNextMonth" aria-label="Next">›</button>
+        </div>
+
+        <div class="cal-weekdays-bar">
+          <span>SUN</span><span>MON</span><span>TUE</span><span>WED</span><span>THU</span><span>FRI</span><span>SAT</span>
+        </div>
+
+        <div class="cal-ref-card">
+          <div class="cal-stats-header">
+            <div class="cal-stat-col">
+              <span class="cal-stat-lbl">Completed</span>
+              <span class="cal-stat-main num">
+                <span class="cal-ring-icon"></span>
+                <span id="statCompletedDays">0</span>
+                <span class="unit">days</span>
+              </span>
+            </div>
+            <div class="cal-stat-col">
+              <span class="cal-stat-lbl">Streak</span>
+              <span class="cal-stat-main num">
+                <span id="statStreakNum">0</span>
+                <span class="unit">days</span>
+              </span>
+            </div>
+            <div class="cal-stat-col">
+              <span class="cal-stat-lbl">Daily Avg.</span>
+              <span class="cal-stat-main num">
+                <span id="statDailyAvg">0</span>
+                <span class="unit">Baht</span>
+              </span>
+            </div>
+          </div>
+
+          <div class="cal-weeks-wrap" id="dailyCalWeeks"></div>
+        </div>
+
+        <!-- 3. Selected Day Detail -->
+        <div class="card" id="selectedDayCard">
+          <div class="day-detail-head">
+            <div>
+              <h3 class="card-title" id="selDayTitle">Today</h3>
+              <span class="card-sub" id="selDaySub">0 items</span>
+            </div>
+            <span class="mission-pill pass num" id="selDayBadge">0.00 / 600.00 Baht</span>
+          </div>
+          <div id="selDayList"></div>
+        </div>
+      </section>
+
+      <!-- Tab 2: Overview Pane (Accounts & Credit Cards removed) -->
       <section class="pane pane-overview" id="paneOverview">
         <div id="triageBannerSlot"></div>
 
@@ -1322,14 +1739,7 @@
           </div>
         </div>
 
-        <!-- 3. Accounts & Credit Cards -->
-        <div class="card">
-          <div class="card-head">
-            <h3 class="card-title">Accounts & Credit Cards</h3>
-            <span class="card-sub">Tap to filter</span>
-          </div>
-          <div id="accountsContainer"></div>
-        </div>
+
       </section>
 
       <!-- Right / Transactions Pane -->
@@ -1374,9 +1784,12 @@
       </section>
     </div>
 
-    <!-- Bottom Tabbar (Cover Screen <640px) -->
+    <!-- Bottom Tabbar (4 Tabs across all screen sizes, clean monochrome icons) -->
     <nav class="bottom-tabbar">
-      <button class="tab-btn active" data-go="overview">
+      <button class="tab-btn active" data-go="daily">
+        <span class="t-ic">⊞</span><span>Daily</span>
+      </button>
+      <button class="tab-btn" data-go="overview">
         <span class="t-ic">◫</span><span>Overview</span>
       </button>
       <button class="tab-btn" data-go="transactions">
@@ -1510,6 +1923,13 @@
 
     const ENG_MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
+    const FULL_MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+    const DAILY_MISSION_GROUPS = new Set(['lifestyle', 'food']);
+    const TODAY_DATE_STR = (() => {
+      const d = new Date();
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    })();
+
     const state = {
       pin: sessionStorage.getItem('raj_finance_pin') || '',
       rows: [],
@@ -1518,6 +1938,10 @@
       period: 'month',
       year: new Date().getFullYear(),
       month: new Date().getMonth() + 1,
+      dailyBudget: parseFloat(localStorage.getItem('raj_daily_budget') || '600') || 600,
+      calYear: new Date().getFullYear(),
+      calMonth: new Date().getMonth() + 1,
+      selectedDay: TODAY_DATE_STR,
       showPersonal: true,
       showBusiness: true,
       filterType: 'all',
@@ -1877,7 +2301,8 @@
           </div>
         </div>
       `;
-      document.getElementById('accountsContainer').innerHTML = acctHtml;
+      const ovAcctEl = document.getElementById('accountsContainer');
+      if (ovAcctEl) ovAcctEl.innerHTML = acctHtml;
       document.getElementById('accountsMobileContainer').innerHTML = acctHtml;
       document.querySelectorAll('.acct-card, .cc-card').forEach(el => {
         el.onclick = () => {
@@ -1890,16 +2315,192 @@
             state.txView = 'Transactions';
             state.filterBank = state.filterBank === b ? '' : b;
           }
-          if (window.innerWidth < 640) {
-            document.getElementById('appFrame').dataset.tab = 'transactions';
-            syncTabUI();
-          }
+          document.getElementById('appFrame').dataset.tab = 'transactions';
+          syncTabUI();
           renderAll();
         };
       });
 
+      renderDaily();
       renderTransactions(periodRows);
       syncFilterChips();
+    }
+
+    function isDailyMissionRow(r) {
+      if (isOpeningRow(r) || isTransferRow(r) || isCardPaymentRow(r)) return false;
+      if (r.Type !== 'รายจ่าย') return false;
+      return DAILY_MISSION_GROUPS.has(getRowGroup(r).id);
+    }
+
+    function fmtCompactCircle(amt) {
+      if (amt <= 0) return '0';
+      if (amt >= 1000) return `${(amt / 1000).toFixed(1).replace(/\.0$/, '')}k`;
+      return String(Math.round(amt));
+    }
+
+    function renderDaily() {
+      const budget = state.dailyBudget;
+      document.getElementById('budgetBtnVal').textContent = budget.toLocaleString('en-US');
+
+      // Map YYYY-MM-DD -> { total, items }
+      const dayMap = {};
+      for (const r of state.rows) {
+        if (!isDailyMissionRow(r) || !r.Date) continue;
+        if (!dayMap[r.Date]) dayMap[r.Date] = { total: 0, items: [] };
+        dayMap[r.Date].total += Number(r.Amount) || 0;
+        dayMap[r.Date].items.push(r);
+      }
+
+      // 1. Today's Mission Card
+      const todaySpent = (dayMap[TODAY_DATE_STR]?.total) || 0;
+      const todayPass = todaySpent <= budget;
+      const diff = Math.abs(budget - todaySpent);
+      const pct = budget > 0 ? Math.min(100, (todaySpent / budget) * 100) : 100;
+
+      const amtEl = document.getElementById('todayMissionAmt');
+      amtEl.className = 'mission-amount num ' + (todayPass ? 'pass' : 'over');
+      document.getElementById('todaySpentNum').textContent = fmt(todaySpent);
+      document.getElementById('todayLimitNum').textContent = fmtBaht(budget);
+
+      const pillEl = document.getElementById('todayStatusPill');
+      pillEl.className = 'mission-pill num ' + (todayPass ? 'pass' : 'over');
+      pillEl.textContent = todayPass ? `${fmtBaht(diff)} left` : `Over ${fmtBaht(diff)}`;
+
+      const barEl = document.getElementById('todayMissionBar');
+      barEl.className = 'mission-bar-fill ' + (todayPass ? 'pass' : 'over');
+      barEl.style.width = `${pct}%`;
+
+      // 2. Reference-style Calendar for state.calYear / state.calMonth
+      const cy = state.calYear;
+      const cm = state.calMonth;
+      document.getElementById('calMonthLabel').textContent = `${FULL_MONTHS[cm - 1]} '${String(cy).slice(-2)}`;
+
+      const firstDow = new Date(cy, cm - 1, 1).getDay();
+      const daysInMonth = new Date(cy, cm, 0).getDate();
+
+      let passedCount = 0;
+      let elapsedCount = 0;
+      let elapsedSpendSum = 0;
+
+      // Build flat 7-column weeks
+      const slots = [];
+      for (let i = 0; i < firstDow; i++) slots.push(null);
+      for (let d = 1; d <= daysInMonth; d++) slots.push(d);
+      while (slots.length % 7 !== 0) slots.push(null);
+
+      const weekHtmls = [];
+      for (let w = 0; w < slots.length; w += 7) {
+        const week = slots.slice(w, w + 7);
+        const isActiveDay = (d) => d !== null && `${cy}-${pad(cm)}-${pad(d)}` <= TODAY_DATE_STR;
+        const firstActiveIdx = week.findIndex(isActiveDay);
+        const lastActiveIdx = week.reduce((acc, x, idx) => (isActiveDay(x) ? idx : acc), -1);
+
+        const cols = week.map((d, idx) => {
+          if (d === null) {
+            return '<div class="cal-day-col empty"><div class="cal-date-label">&nbsp;</div><div class="cal-band-slot"></div></div>';
+          }
+          const ds = `${cy}-${pad(cm)}-${pad(d)}`;
+          const isFuture = ds > TODAY_DATE_STR;
+          const isToday = ds === TODAY_DATE_STR;
+          const spent = (dayMap[ds]?.total) || 0;
+          const isPass = spent <= budget;
+
+          if (!isFuture) {
+            elapsedCount++;
+            elapsedSpendSum += spent;
+            if (isPass) passedCount++;
+          }
+
+          const colCls = ['cal-day-col'];
+          if (isFuture) colCls.push('future');
+          else if (!isPass) colCls.push('over-day');
+          if (isToday) colCls.push('today');
+          if (ds === state.selectedDay) colCls.push('selected');
+
+          const bandCls = ['cal-band-slot', isFuture ? 'future-slot' : 'in-month'];
+          if (!isFuture && idx === firstActiveIdx) bandCls.push('band-start');
+          if (!isFuture && idx === lastActiveIdx) bandCls.push('band-end');
+
+          const dotCls = ['cal-dot-circle', 'num', isFuture ? 'future' : (isPass ? 'pass' : 'over')];
+          const dotLabel = isFuture ? '' : fmtCompactCircle(spent);
+
+          return `
+            <div class="${colCls.join(' ')}" data-day="${ds}" ${isFuture ? 'data-future="1"' : ''}>
+              <span class="cal-date-label num">${d}</span>
+              <div class="${bandCls.join(' ')}">
+                <span class="${dotCls.join(' ')}">${dotLabel}</span>
+              </div>
+            </div>
+          `;
+        }).join('');
+
+        weekHtmls.push(`<div class="cal-week-row">${cols}</div>`);
+      }
+
+      // Current streak counting backwards from TODAY_DATE_STR
+      let streak = 0;
+      const cur = new Date(TODAY_DATE_STR + 'T00:00:00');
+      const monthStart = new Date(cy, cm - 1, 1);
+      while (cur >= monthStart && `${cur.getFullYear()}-${pad(cur.getMonth() + 1)}` === `${cy}-${pad(cm)}`) {
+        const ds = `${cur.getFullYear()}-${pad(cur.getMonth() + 1)}-${pad(cur.getDate())}`;
+        if (((dayMap[ds]?.total) || 0) <= budget) {
+          streak++;
+          cur.setDate(cur.getDate() - 1);
+        } else {
+          break;
+        }
+      }
+
+      const avgSpend = elapsedCount > 0 ? Math.round(elapsedSpendSum / elapsedCount) : 0;
+      document.getElementById('statCompletedDays').textContent = `${passedCount}/${daysInMonth}`;
+      document.getElementById('statStreakNum').textContent = streak;
+      document.getElementById('statDailyAvg').textContent = avgSpend.toLocaleString('en-US');
+
+      const weeksEl = document.getElementById('dailyCalWeeks');
+      weeksEl.innerHTML = weekHtmls.join('');
+      weeksEl.querySelectorAll('.cal-day-col[data-day]').forEach(col => {
+        if (col.dataset.future) return;
+        col.onclick = () => {
+          state.selectedDay = col.dataset.day;
+          renderDaily();
+        };
+      });
+
+      // 3. Selected Day Detail Card
+      const sel = state.selectedDay || TODAY_DATE_STR;
+      const selData = dayMap[sel] || { total: 0, items: [] };
+      const selPass = selData.total <= budget;
+      const m = sel.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+      const selLabel = m ? `${parseInt(m[3], 10)} ${ENG_MONTHS[parseInt(m[2], 10) - 1]} ${m[1]}` : sel;
+      document.getElementById('selDayTitle').textContent = sel === TODAY_DATE_STR ? `Today (${selLabel})` : selLabel;
+      document.getElementById('selDaySub').textContent = `${selData.items.length} qualifying ${selData.items.length === 1 ? 'item' : 'items'}`;
+      const selBadge = document.getElementById('selDayBadge');
+      selBadge.className = 'mission-pill num ' + (selPass ? 'pass' : 'over');
+      selBadge.textContent = `${fmt(selData.total)} / ${fmtBaht(budget)}`;
+
+      const listEl = document.getElementById('selDayList');
+      if (!selData.items.length) {
+        listEl.innerHTML = `<div class="empty-state" style="padding:14px 8px">0.00 Baht spent in Lifestyle &amp; Food — Mission Passed</div>`;
+      } else {
+        listEl.innerHTML = selData.items.map(r => {
+          const grp = getRowGroup(r);
+          const title = r.Shop_Note || r.Note || r.Category;
+          const timeShort = (r.Time || '').slice(0, 5);
+          return `
+            <div class="day-detail-item">
+              <div class="day-detail-left">
+                <div class="day-detail-title">${escapeHtml(title)}</div>
+                <div class="day-detail-meta">
+                  <span class="bank-pill">${escapeHtml(r.Bank)}</span>
+                  <span class="grp-pill" style="background:${grp.color};color:${grp.text || '#FFFFFF'}">${escapeHtml(r.Category)}</span>
+                  <span>${timeShort}</span>
+                </div>
+              </div>
+              <div class="day-detail-amt num">-${fmtBaht(r.Amount)}</div>
+            </div>
+          `;
+        }).join('');
+      }
     }
 
     function renderHeroDonut(groupTotals, totalOut) {
@@ -1963,10 +2564,8 @@
             state.filterType = 'all';
             state.txView = 'Overall';
           }
-          if (window.innerWidth < 640) {
-            document.getElementById('appFrame').dataset.tab = 'transactions';
-            syncTabUI();
-          }
+          document.getElementById('appFrame').dataset.tab = 'transactions';
+          syncTabUI();
           renderAll();
         };
       });
@@ -2395,6 +2994,34 @@
         document.getElementById('pinScreen').classList.remove('hidden');
       });
     }
+
+    const budgetEditor = document.getElementById('budgetEditor');
+    const dailyBudgetInput = document.getElementById('dailyBudgetInput');
+    document.getElementById('toggleBudgetEdit').addEventListener('click', () => {
+      dailyBudgetInput.value = state.dailyBudget;
+      budgetEditor.classList.toggle('open');
+      if (budgetEditor.classList.contains('open')) dailyBudgetInput.focus();
+    });
+    document.getElementById('saveBudgetBtn').addEventListener('click', () => {
+      const v = parseFloat(dailyBudgetInput.value);
+      if (Number.isNaN(v) || v <= 0) { showToast('Enter a valid daily budget', true); return; }
+      state.dailyBudget = v;
+      localStorage.setItem('raj_daily_budget', String(v));
+      budgetEditor.classList.remove('open');
+      renderDaily();
+      showToast(`Daily mission set to ${fmtBaht(v)}`);
+    });
+
+    document.getElementById('calPrevMonth').addEventListener('click', () => {
+      state.calMonth--;
+      if (state.calMonth < 1) { state.calMonth = 12; state.calYear--; }
+      renderDaily();
+    });
+    document.getElementById('calNextMonth').addEventListener('click', () => {
+      state.calMonth++;
+      if (state.calMonth > 12) { state.calMonth = 1; state.calYear++; }
+      renderDaily();
+    });
 
     if (state.pin) {
       document.getElementById('pinScreen').classList.add('hidden');
