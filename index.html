@@ -2106,13 +2106,13 @@
     ];
     const GROUP_MAP = Object.fromEntries(GROUPS.map(g => [g.id, g]));
 
-    const SYSTEM_CATEGORIES = ['โอนเงินระหว่างบัญชี', 'สำรองจ่าย/รอคืน', 'จ่ายค่าบัตรเครดิต'];
+    const SYSTEM_CATEGORIES = ['โอนเงินระหว่างบัญชี', 'สำรองจ่าย/รอคืน', 'จ่ายค่าบัตรเครดิต', 'Game'];
     let OFFICIAL_CATEGORIES = [
       'อาหาร', 'กาแฟ', 'ของใช้ในบ้าน', 'ยา', 'ค่ารักษาพยาบาล/เสริมความงาม',
       'สาธารณูปโภค', 'ค่าเดินทาง', 'Art&Design', 'นันทนาการ',
       'ค่าวัสดุก่อสร้าง', 'ค่าแรงช่างรัตน์', 'ค่าแรงช่างอ้วน', 'ค่าแรงอื่นๆ/คอมมิชชั่น',
       'เงินลงทุน', 'จ่ายค่าบัตรเครดิต', 'ค่าผ่อนรถ', 'ค่ามือถือ', 'ค่าเบี้ยประกัน',
-      'โอนเงินระหว่างบัญชี', 'สำรองจ่าย/รอคืน'
+      'โอนเงินระหว่างบัญชี', 'สำรองจ่าย/รอคืน', 'Game'
     ];
     let OFFICIAL_SET = new Set(OFFICIAL_CATEGORIES);
     const EXTRA_CATEGORIES = ['รายรับทั่วไป', 'ยอดยกมา'];
@@ -2217,6 +2217,7 @@
     function isOpeningRow(r) { return r.Category === 'ยอดยกมา'; }
     function isTransferRow(r) { return r.Type === 'โอนระหว่างบัญชี' || r.Category === 'โอนเงินระหว่างบัญชี'; }
     function isAdvanceRow(r) { return r.Category === 'สำรองจ่าย/รอคืน'; }
+    function isGameRow(r) { return r.Category === 'Game'; }
     function isCardPaymentRow(r) { return r.Category === 'จ่ายค่าบัตรเครดิต'; }
     function isBusinessRow(r) { return BUSINESS_SET.has(r.Category); }
 
@@ -2225,6 +2226,7 @@
       if (isOpeningRow(r)) return { id: 'opening', label: 'Opening', color: '#C9BFAF' };
       if (isTransferRow(r)) return { id: 'transfer', label: 'Transfer', color: '#8E7CC3' };
       if (isAdvanceRow(r)) return { id: 'advance', label: 'Advance / Split', color: '#607D8B', text: '#FFFFFF' };
+      if (isGameRow(r)) return { id: 'game', label: 'Game', color: '#607D8B', text: '#FFFFFF' };
       if (isCardPaymentRow(r)) return { id: 'card_payment', label: 'Card Payment', color: '#607D8B', text: '#FFFFFF' };
       if (r.Type === 'รายรับ') return GROUP_MAP.income;
       for (const g of GROUPS) {
@@ -2242,7 +2244,7 @@
     }
 
     function isUncatRow(r) {
-      if (isOpeningRow(r) || isTransferRow(r) || isAdvanceRow(r) || r.Type === 'รายรับ') return false;
+      if (isOpeningRow(r) || isTransferRow(r) || isAdvanceRow(r) || isGameRow(r) || r.Type === 'รายรับ') return false;
       return !OFFICIAL_SET.has(r.Category);
     }
 
@@ -2400,7 +2402,7 @@
           continue;
         }
 
-        if (r.Category === 'โอนเงินระหว่างบัญชี' || isAdvanceRow(r)) {
+        if (r.Category === 'โอนเงินระหว่างบัญชี' || isAdvanceRow(r) || isGameRow(r)) {
           if (map[bank].kind === 'credit') {
             if (r.Type === 'รายจ่าย') map[bank].balance += amt;
             else if (r.Type === 'รายรับ') map[bank].balance -= amt;
@@ -2449,7 +2451,7 @@
       const groupTotals = Object.fromEntries(GROUPS.map(g => [g.id, 0]));
 
       for (const r of periodRows) {
-        if (isOpeningRow(r) || isTransferRow(r) || isCardPaymentRow(r) || isAdvanceRow(r)) continue;
+        if (isOpeningRow(r) || isTransferRow(r) || isCardPaymentRow(r) || isAdvanceRow(r) || isGameRow(r)) continue;
         const amt = Number(r.Amount) || 0;
         const grp = getRowGroup(r);
         if (groupTotals[grp.id] !== undefined) groupTotals[grp.id] += amt;
@@ -2602,7 +2604,7 @@
     }
 
     function isDailyMissionRow(r) {
-      if (isOpeningRow(r) || isTransferRow(r) || isCardPaymentRow(r) || isAdvanceRow(r)) return false;
+      if (isOpeningRow(r) || isTransferRow(r) || isCardPaymentRow(r) || isAdvanceRow(r) || isGameRow(r)) return false;
       if (r.Type !== 'รายจ่าย') return false;
       return DAILY_MISSION_GROUPS.has(getRowGroup(r).id);
     }
@@ -2865,7 +2867,7 @@
     function renderTransactions(periodRows) {
       syncSlideBarUI();
       const baseForCounts = state.filterGroup
-        ? periodRows.filter(r => !isOpeningRow(r) && !isTransferRow(r) && !isCardPaymentRow(r) && !isAdvanceRow(r) && getRowGroup(r).id === state.filterGroup)
+        ? periodRows.filter(r => !isOpeningRow(r) && !isTransferRow(r) && !isCardPaymentRow(r) && !isAdvanceRow(r) && !isGameRow(r) && getRowGroup(r).id === state.filterGroup)
         : periodRows;
       const overallCount = baseForCounts.length;
       const txOnlyCount = baseForCounts.filter(r => (r.sheet || 'Transactions') === 'Transactions').length;
@@ -2895,12 +2897,12 @@
         const rowSheet = r.sheet || 'Transactions';
         if (state.txView !== 'Overall' && rowSheet !== state.txView) return false;
         if (state.filterType === 'uncat' && !isUncatRow(r)) return false;
-        if (state.filterType === 'รายจ่าย' && (r.Type !== 'รายจ่าย' || isOpeningRow(r) || isTransferRow(r) || isCardPaymentRow(r) || isAdvanceRow(r))) return false;
-        if (state.filterType === 'รายรับ' && (r.Type !== 'รายรับ' || isOpeningRow(r) || isTransferRow(r) || isCardPaymentRow(r) || isAdvanceRow(r))) return false;
+        if (state.filterType === 'รายจ่าย' && (r.Type !== 'รายจ่าย' || isOpeningRow(r) || isTransferRow(r) || isCardPaymentRow(r) || isAdvanceRow(r) || isGameRow(r))) return false;
+        if (state.filterType === 'รายรับ' && (r.Type !== 'รายรับ' || isOpeningRow(r) || isTransferRow(r) || isCardPaymentRow(r) || isAdvanceRow(r) || isGameRow(r))) return false;
         if (state.filterType === 'โอนระหว่างบัญชี' && !isTransferRow(r)) return false;
         if (state.filterBank && r.Bank !== state.filterBank) return false;
         if (state.filterGroup) {
-          if (isOpeningRow(r) || isTransferRow(r) || isCardPaymentRow(r) || isAdvanceRow(r)) return false;
+          if (isOpeningRow(r) || isTransferRow(r) || isCardPaymentRow(r) || isAdvanceRow(r) || isGameRow(r)) return false;
           if (getRowGroup(r).id !== state.filterGroup) return false;
         }
         return true;
@@ -3057,7 +3059,7 @@
       const splitWrap = document.getElementById('splitBillWrap');
       const splitPanel = document.getElementById('splitPanel');
       splitPanel.classList.remove('open');
-      const canSplit = row && row.Type === 'รายจ่าย' && !isTransferRow(row) && !isAdvanceRow(row) && Number(row.Amount) > 0;
+      const canSplit = row && row.Type === 'รายจ่าย' && !isTransferRow(row) && !isAdvanceRow(row) && !isGameRow(row) && Number(row.Amount) > 0;
       splitWrap.style.display = canSplit ? 'block' : 'none';
       if (canSplit) {
         document.getElementById('fMyShare').value = '';
