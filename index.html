@@ -1540,6 +1540,175 @@
       cursor: pointer;
     }
 
+    /* Split Bill inline panel inside Edit Modal */
+    .split-toggle-btn {
+      width: 100%;
+      height: 36px;
+      border-radius: 10px;
+      border: 1px dashed var(--accent);
+      background: var(--accent-soft);
+      color: var(--accent-ink);
+      font-family: var(--font-ui);
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+    .split-toggle-btn:hover { background: #D7F3E2; }
+    .split-panel {
+      display: none;
+      flex-direction: column;
+      gap: 9px;
+      padding: 11px 12px;
+      background: #F4FBF7;
+      border: 1px solid #C6EBD5;
+      border-radius: 12px;
+    }
+    .split-panel.open { display: flex; }
+    .split-summary-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12px;
+      color: var(--ink-soft);
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 9px;
+      padding: 7px 10px;
+    }
+    .split-summary-row strong { color: var(--accent-ink); font-size: 13px; }
+    .split-actions {
+      display: flex;
+      gap: 8px;
+    }
+    .btn-outline {
+      flex: 0 0 auto;
+      padding: 0 14px;
+      height: 38px;
+      border-radius: 10px;
+      border: 1px solid var(--line);
+      background: var(--surface);
+      color: var(--ink-soft);
+      font-family: var(--font-ui);
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .btn-split-apply {
+      flex: 1;
+      height: 38px;
+      border-radius: 10px;
+      border: none;
+      background: var(--accent);
+      color: #FFFFFF;
+      font-family: var(--font-ui);
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    /* Manage Categories Button & Modal */
+    .manage-cat-btn {
+      width: 100%;
+      height: 42px;
+      border-radius: 12px;
+      border: 1px solid var(--line);
+      background: var(--surface);
+      color: var(--ink);
+      font-family: var(--font-ui);
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      margin-top: 2px;
+    }
+    .manage-cat-btn:hover { border-color: var(--accent); color: var(--accent-ink); background: var(--accent-soft); }
+    .cat-add-row {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+    }
+    .cat-add-row input {
+      flex: 1;
+      height: 38px;
+      border-radius: 10px;
+      border: 1px solid var(--line);
+      background: var(--surface);
+      padding: 0 10px;
+      font-family: var(--font-ui);
+      font-size: 13px;
+      color: var(--ink);
+      outline: none;
+    }
+    .cat-add-row input:focus { border-color: var(--accent); }
+    .cat-add-row button {
+      height: 38px;
+      padding: 0 14px;
+      border-radius: 10px;
+      border: none;
+      background: var(--accent);
+      color: #FFFFFF;
+      font-family: var(--font-ui);
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .cat-mgr-group {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 10px 12px;
+    }
+    .cat-mgr-ghead {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--ink);
+      margin-bottom: 8px;
+    }
+    .cat-chip-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .cat-mgr-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--bg);
+      border: 1px solid var(--line);
+      border-radius: 99px;
+      padding: 4px 10px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--ink);
+    }
+    .cat-mgr-del {
+      border: none;
+      background: transparent;
+      color: var(--ink-soft);
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      padding: 0 2px;
+      line-height: 1;
+    }
+    .cat-mgr-del:hover { color: var(--expense-red); }
+    .cat-mgr-lock {
+      font-size: 10px;
+      color: var(--ink-soft);
+      opacity: 0.75;
+    }
+
     /* Toast */
     .toast {
       position: fixed;
@@ -1781,6 +1950,7 @@
           </div>
           <div id="accountsMobileContainer"></div>
         </div>
+        <button type="button" class="manage-cat-btn" id="openCatMgrBtn">⊞ Manage Categories</button>
       </section>
     </div>
 
@@ -1819,6 +1989,24 @@
         <div class="field">
           <label>Amount (Baht)</label>
           <input type="number" step="0.01" inputmode="decimal" id="fAmount" class="amt-input" placeholder="0.00" />
+        </div>
+
+        <div id="splitBillWrap" style="display:none">
+          <button type="button" class="split-toggle-btn" id="toggleSplitBtn">⇄ Split Bill (แยกส่วนของเรากับสำรองจ่าย/รอคืน)</button>
+          <div class="split-panel" id="splitPanel">
+            <div class="field">
+              <label>My Share — ส่วนของเรา (Baht)</label>
+              <input type="number" step="0.01" inputmode="decimal" id="fMyShare" placeholder="e.g. 1000" />
+            </div>
+            <div class="split-summary-row">
+              <span>สำรองจ่าย/รอคืน (Friends' Share)</span>
+              <strong class="num" id="splitFriendPreview">0.00 Baht</strong>
+            </div>
+            <div class="split-actions">
+              <button type="button" class="btn-outline" id="cancelSplitBtn">Cancel</button>
+              <button type="button" class="btn-split-apply" id="applySplitBtn">Split Now</button>
+            </div>
+          </div>
         </div>
 
         <div class="field">
@@ -1874,6 +2062,33 @@
     </div>
   </div>
 
+  <!-- Manage Categories Modal -->
+  <div id="catModal" class="overlay">
+    <div class="sheet">
+      <div class="sheet-head">
+        <h2>Manage Categories</h2>
+        <button class="sheet-close" id="closeCatModal">✕</button>
+      </div>
+      <div class="sheet-body">
+        <div class="field">
+          <label>Add New Category to Group</label>
+          <select id="newCatGroup">
+            <option value="lifestyle">Lifestyle &amp; Personal</option>
+            <option value="food">Food &amp; Transport</option>
+            <option value="debt">Debt</option>
+            <option value="business">Business</option>
+            <option value="saving">Saving &amp; Investment</option>
+          </select>
+        </div>
+        <div class="cat-add-row">
+          <input type="text" id="newCatName" placeholder="Category name (e.g. สัตว์เลี้ยง, กีฬา...)" />
+          <button type="button" id="addCatBtn">＋ Add</button>
+        </div>
+        <div id="catMgrList" style="display:flex;flex-direction:column;gap:8px;margin-top:4px"></div>
+      </div>
+    </div>
+  </div>
+
   <div id="toast" class="toast"></div>
 
   <script>
@@ -1890,16 +2105,48 @@
     ];
     const GROUP_MAP = Object.fromEntries(GROUPS.map(g => [g.id, g]));
 
-    const OFFICIAL_CATEGORIES = [
+    const SYSTEM_CATEGORIES = ['โอนเงินระหว่างบัญชี', 'สำรองจ่าย/รอคืน'];
+    let OFFICIAL_CATEGORIES = [
       'อาหาร', 'กาแฟ', 'ของใช้ในบ้าน', 'ยา', 'ค่ารักษาพยาบาล/เสริมความงาม',
       'สาธารณูปโภค', 'ค่าเดินทาง', 'Art&Design', 'นันทนาการ',
       'ค่าวัสดุก่อสร้าง', 'ค่าแรงช่างรัตน์', 'ค่าแรงช่างอ้วน', 'ค่าแรงอื่นๆ/คอมมิชชั่น',
       'เงินลงทุน', 'จ่ายค่าบัตรเครดิต', 'ค่าผ่อนรถ', 'ค่ามือถือ', 'ค่าเบี้ยประกัน',
-      'โอนเงินระหว่างบัญชี'
+      'โอนเงินระหว่างบัญชี', 'สำรองจ่าย/รอคืน'
     ];
-    const OFFICIAL_SET = new Set(OFFICIAL_CATEGORIES);
+    let OFFICIAL_SET = new Set(OFFICIAL_CATEGORIES);
     const EXTRA_CATEGORIES = ['รายรับทั่วไป', 'ยอดยกมา'];
-    const BUSINESS_SET = new Set(GROUP_MAP.business.cats);
+    let BUSINESS_SET = new Set(GROUP_MAP.business.cats);
+
+    function rebuildCategoryIndexes() {
+      const dynamic = [];
+      for (const g of GROUPS) {
+        if (g.id === 'income') continue;
+        for (const c of g.cats) {
+          if (!dynamic.includes(c)) dynamic.push(c);
+        }
+      }
+      for (const s of SYSTEM_CATEGORIES) {
+        if (!dynamic.includes(s)) dynamic.push(s);
+      }
+      OFFICIAL_CATEGORIES = dynamic;
+      OFFICIAL_SET = new Set(OFFICIAL_CATEGORIES);
+      BUSINESS_SET = new Set(GROUP_MAP.business.cats);
+    }
+
+    function applyServerCategories(catRows) {
+      if (!Array.isArray(catRows) || !catRows.length) return;
+      state.categoryRows = catRows;
+      for (const g of GROUPS) {
+        if (g.id !== 'income') g.cats = [];
+      }
+      for (const item of catRows) {
+        const g = GROUP_MAP[item.group];
+        if (g && g.id !== 'income' && item.name && !g.cats.includes(item.name)) {
+          g.cats.push(item.name);
+        }
+      }
+      rebuildCategoryIndexes();
+    }
 
     // Default UOB Credit Card Snapshot (auto-overridden by live Credit_Card_Info sheet via API)
     const DEFAULT_UOB_SNAPSHOT = {
@@ -1933,6 +2180,7 @@
     const state = {
       pin: sessionStorage.getItem('raj_finance_pin') || '',
       rows: [],
+      categoryRows: [],
       creditCardInfo: null,
       txView: 'Overall',
       period: 'month',
@@ -1967,6 +2215,7 @@
 
     function isOpeningRow(r) { return r.Category === 'ยอดยกมา'; }
     function isTransferRow(r) { return r.Type === 'โอนระหว่างบัญชี' || r.Category === 'โอนเงินระหว่างบัญชี'; }
+    function isAdvanceRow(r) { return r.Category === 'สำรองจ่าย/รอคืน'; }
     function isCardPaymentRow(r) { return r.Category === 'จ่ายค่าบัตรเครดิต'; }
     function isBusinessRow(r) { return BUSINESS_SET.has(r.Category); }
 
@@ -1974,6 +2223,7 @@
     function getRowGroup(r) {
       if (isOpeningRow(r)) return { id: 'opening', label: 'Opening', color: '#C9BFAF' };
       if (isTransferRow(r)) return { id: 'transfer', label: 'Transfer', color: '#8E7CC3' };
+      if (isAdvanceRow(r)) return { id: 'advance', label: 'Advance / Split', color: '#607D8B', text: '#FFFFFF' };
       if (r.Type === 'รายรับ') return GROUP_MAP.income;
       for (const g of GROUPS) {
         if (g.id !== 'income' && g.cats.includes(r.Category)) return g;
@@ -1991,7 +2241,7 @@
     }
 
     function isUncatRow(r) {
-      if (isOpeningRow(r) || isTransferRow(r) || r.Type === 'รายรับ') return false;
+      if (isOpeningRow(r) || isTransferRow(r) || isAdvanceRow(r) || r.Type === 'รายรับ') return false;
       return !OFFICIAL_SET.has(r.Category);
     }
 
@@ -2029,6 +2279,7 @@
         sessionStorage.setItem('raj_finance_pin', state.pin);
         state.rows = (res.rows || []).map(r => ({ ...r, sheet: r.sheet || (r.Bank === 'UOB' ? 'Credit Card' : 'Transactions') }));
         if (res.creditCardInfo) state.creditCardInfo = res.creditCardInfo;
+        if (res.categories) applyServerCategories(res.categories);
         document.getElementById('pinScreen').classList.add('hidden');
         state.pinInput = '';
         updatePinDots();
@@ -2074,6 +2325,7 @@
         const res = await callApi('list');
         state.rows = (res.rows || []).map(r => ({ ...r, sheet: r.sheet || (r.Bank === 'UOB' ? 'Credit Card' : 'Transactions') }));
         if (res.creditCardInfo) state.creditCardInfo = res.creditCardInfo;
+        if (res.categories) applyServerCategories(res.categories);
         renderAll();
         updateSyncTimestamp();
         if (!silent) showToast('Synced latest data');
@@ -2129,7 +2381,7 @@
           continue;
         }
 
-        if (r.Category === 'โอนเงินระหว่างบัญชี') {
+        if (r.Category === 'โอนเงินระหว่างบัญชี' || isAdvanceRow(r)) {
           if (map[bank].kind === 'credit') {
             if (r.Type === 'รายจ่าย') map[bank].balance += amt;
             else if (r.Type === 'รายรับ') map[bank].balance -= amt;
@@ -2178,7 +2430,7 @@
       const groupTotals = Object.fromEntries(GROUPS.map(g => [g.id, 0]));
 
       for (const r of periodRows) {
-        if (isOpeningRow(r) || isTransferRow(r) || isCardPaymentRow(r)) continue;
+        if (isOpeningRow(r) || isTransferRow(r) || isCardPaymentRow(r) || isAdvanceRow(r)) continue;
         const amt = Number(r.Amount) || 0;
         const grp = getRowGroup(r);
         if (groupTotals[grp.id] !== undefined) groupTotals[grp.id] += amt;
@@ -2327,7 +2579,7 @@
     }
 
     function isDailyMissionRow(r) {
-      if (isOpeningRow(r) || isTransferRow(r) || isCardPaymentRow(r)) return false;
+      if (isOpeningRow(r) || isTransferRow(r) || isCardPaymentRow(r) || isAdvanceRow(r)) return false;
       if (r.Type !== 'รายจ่าย') return false;
       return DAILY_MISSION_GROUPS.has(getRowGroup(r).id);
     }
@@ -2618,7 +2870,7 @@
         if (state.filterType === 'โอนระหว่างบัญชี' && !isTransferRow(r)) return false;
         if (state.filterBank && r.Bank !== state.filterBank) return false;
         if (state.filterGroup) {
-          if (isOpeningRow(r) || isTransferRow(r) || isCardPaymentRow(r)) return false;
+          if (isOpeningRow(r) || isTransferRow(r) || isCardPaymentRow(r) || isAdvanceRow(r)) return false;
           if (getRowGroup(r).id !== state.filterGroup) return false;
         }
         return true;
@@ -2770,6 +3022,16 @@
       document.getElementById('fDate').value = row ? row.Date : `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
       document.getElementById('fTime').value = row ? (row.Time || '00:00:00') : `${pad(now.getHours())}:${pad(now.getMinutes())}:00`;
       document.getElementById('fNote').value = row ? (row.Note || '') : '';
+
+      const splitWrap = document.getElementById('splitBillWrap');
+      const splitPanel = document.getElementById('splitPanel');
+      splitPanel.classList.remove('open');
+      const canSplit = row && row.Type === 'รายจ่าย' && !isTransferRow(row) && !isAdvanceRow(row) && Number(row.Amount) > 0;
+      splitWrap.style.display = canSplit ? 'block' : 'none';
+      if (canSplit) {
+        document.getElementById('fMyShare').value = '';
+        document.getElementById('splitFriendPreview').textContent = fmtBaht(row.Amount);
+      }
 
       document.getElementById('txModal').classList.add('open');
     }
@@ -3021,6 +3283,158 @@
       state.calMonth++;
       if (state.calMonth > 12) { state.calMonth = 1; state.calYear++; }
       renderDaily();
+    });
+
+    // Split Bill handlers
+    const splitPanel = document.getElementById('splitPanel');
+    const fMyShare = document.getElementById('fMyShare');
+    document.getElementById('toggleSplitBtn').addEventListener('click', () => {
+      splitPanel.classList.toggle('open');
+      if (splitPanel.classList.contains('open')) fMyShare.focus();
+    });
+    document.getElementById('cancelSplitBtn').addEventListener('click', () => splitPanel.classList.remove('open'));
+    fMyShare.addEventListener('input', () => {
+      const total = parseFloat(document.getElementById('fAmount').value) || 0;
+      const mine = parseFloat(fMyShare.value) || 0;
+      const friendAmt = Math.max(0, total - mine);
+      document.getElementById('splitFriendPreview').textContent = fmtBaht(friendAmt);
+    });
+    document.getElementById('applySplitBtn').addEventListener('click', async () => {
+      if (!state.editingRow) return;
+      const total = parseFloat(document.getElementById('fAmount').value) || 0;
+      const mine = parseFloat(fMyShare.value);
+      if (Number.isNaN(mine) || mine < 0 || mine >= total) {
+        showToast('My Share must be between 0 and total amount', true);
+        return;
+      }
+      const friendAmt = Number((total - mine).toFixed(2));
+      const row = state.editingRow;
+      const rSheet = row.sheet || (row.Bank === 'UOB' ? 'Credit Card' : 'Transactions');
+
+      if (mine === 0) {
+        // Entire amount was paid on behalf of friends
+        await callApi('update', { ...row, sheet: rSheet, Category: 'สำรองจ่าย/รอคืน' });
+      } else {
+        // 1) Update existing row to My Share
+        await callApi('update', { ...row, sheet: rSheet, Amount: mine });
+        // 2) Create second row for Friends' Share as สำรองจ่าย/รอคืน
+        await callApi('create', {
+          sheet: rSheet,
+          Date: row.Date,
+          Time: row.Time,
+          Month: row.Month,
+          Bank: row.Bank,
+          Type: 'รายจ่าย',
+          Amount: friendAmt,
+          Category: 'สำรองจ่าย/รอคืน',
+          Account: row.Account || '',
+          Note: `[Split] ${row.Shop_Note || row.Note || row.Category}`,
+          Raw_SMS: row.Raw_SMS || 'Split',
+          Source: 'Split',
+          Ref: '',
+          Shop_Note: row.Shop_Note ? `${row.Shop_Note} (เพื่อน)` : 'สำรองจ่ายเพื่อน'
+        });
+      }
+      closeModal();
+      await fetchRows(true);
+      showToast(`Split done: My share ${fmtBaht(mine)} / Advance ${fmtBaht(friendAmt)}`);
+    });
+
+    // Manage Categories Modal handlers
+    const catModal = document.getElementById('catModal');
+    function renderCatManager() {
+      const list = document.getElementById('catMgrList');
+      const groupCards = GROUPS.filter(g => g.id !== 'income').map(g => {
+        const chips = g.cats.map(c => `
+          <span class="cat-mgr-chip">
+            <span>${escapeHtml(c)}</span>
+            <button type="button" class="cat-mgr-del" data-grp="${g.id}" data-cat="${escapeHtml(c)}" title="Remove">✕</button>
+          </span>
+        `).join('');
+        return `
+          <div class="cat-mgr-group">
+            <div class="cat-mgr-ghead">
+              <span class="grp-dot" style="background:${g.color}"></span>
+              <span>${escapeHtml(g.label)}</span>
+              <span class="card-sub">(${g.cats.length})</span>
+            </div>
+            <div class="cat-chip-list">${chips || '<span class="card-sub">No categories</span>'}</div>
+          </div>
+        `;
+      }).join('');
+
+      const sysCard = `
+        <div class="cat-mgr-group">
+          <div class="cat-mgr-ghead">
+            <span class="grp-dot" style="background:#607D8B"></span>
+            <span>System / Special</span>
+            <span class="card-sub">(Excluded from Expense &amp; Daily)</span>
+          </div>
+          <div class="cat-chip-list">
+            ${SYSTEM_CATEGORIES.map(c => `<span class="cat-mgr-chip"><span>${escapeHtml(c)}</span><span class="cat-mgr-lock">system</span></span>`).join('')}
+          </div>
+        </div>
+      `;
+
+      list.innerHTML = groupCards + sysCard;
+
+      list.querySelectorAll('.cat-mgr-del').forEach(btn => {
+        btn.onclick = async () => {
+          const gid = btn.dataset.grp;
+          const cname = btn.dataset.cat;
+          const affected = state.rows.filter(r => r.Category === cname);
+          const msg = affected.length > 0
+            ? `Delete "${cname}"? (${affected.length} ${affected.length === 1 ? 'transaction' : 'transactions'} will be moved to Uncategorized to re-categorize)`
+            : `Delete "${cname}"?`;
+          if (!confirm(msg)) return;
+          btn.disabled = true;
+          try {
+            const catRow = state.categoryRows.find(c => c.name === cname);
+            if (catRow && catRow.row_number) {
+              await callApi('cat_delete', { row_number: catRow.row_number });
+            }
+            for (const r of affected) {
+              await callApi('update', { ...r, sheet: r.sheet || 'Transactions', Category: 'Uncategorized' });
+            }
+            await fetchRows(true);
+            renderCatManager();
+            showToast(affected.length > 0
+              ? `Removed "${cname}" — ${affected.length} items moved to Uncategorized`
+              : `Removed "${cname}"`);
+          } catch (err) {
+            showToast('Delete failed: ' + err.message, true);
+            btn.disabled = false;
+          }
+        };
+      });
+    }
+
+    document.getElementById('openCatMgrBtn').addEventListener('click', () => {
+      renderCatManager();
+      catModal.classList.add('open');
+    });
+    document.getElementById('closeCatModal').addEventListener('click', () => catModal.classList.remove('open'));
+    catModal.addEventListener('click', (e) => { if (e.target.id === 'catModal') catModal.classList.remove('open'); });
+    document.getElementById('addCatBtn').addEventListener('click', async () => {
+      const gid = document.getElementById('newCatGroup').value;
+      const name = document.getElementById('newCatName').value.trim();
+      if (!name) { showToast('Enter a category name', true); return; }
+      if (OFFICIAL_SET.has(name)) { showToast(`"${name}" already exists`, true); return; }
+      const addBtn = document.getElementById('addCatBtn');
+      addBtn.disabled = true;
+      addBtn.textContent = '...';
+      try {
+        await callApi('cat_add', { Category_Name: name, Group: gid });
+        document.getElementById('newCatName').value = '';
+        await fetchRows(true);
+        renderCatManager();
+        showToast(`Added "${name}" to ${GROUP_MAP[gid].label}`);
+      } catch (err) {
+        showToast('Add failed: ' + err.message, true);
+      } finally {
+        addBtn.disabled = false;
+        addBtn.textContent = '＋ Add';
+      }
     });
 
     if (state.pin) {
