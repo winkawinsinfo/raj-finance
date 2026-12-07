@@ -277,6 +277,7 @@
       flex: 1 1 auto;
       min-height: 0;
       overflow-y: auto;
+      overscroll-behavior-y: contain;
       -webkit-overflow-scrolling: touch;
       padding: calc(10px + var(--safe-top)) 12px calc(70px + var(--safe-bottom));
     }
@@ -2099,13 +2100,13 @@
       { id: 'income', label: 'Income', color: '#00B14F', text: '#FFFFFF', cats: [] },
       { id: 'lifestyle', label: 'Lifestyle & Personal', color: '#005C29', text: '#FFFFFF', cats: ['ของใช้ในบ้าน', 'ยา', 'ค่ารักษาพยาบาล/เสริมความงาม', 'Art&Design', 'นันทนาการ', 'งานออกแบบ'] },
       { id: 'food', label: 'Food & Transport', color: '#008A3D', text: '#FFFFFF', cats: ['อาหาร', 'กาแฟ', 'ค่าเดินทาง', 'อาหารและเครื่องดื่ม'] },
-      { id: 'debt', label: 'Debt', color: '#00B14F', text: '#FFFFFF', cats: ['จ่ายค่าบัตรเครดิต', 'ค่าผ่อนรถ', 'ค่ามือถือ', 'ค่าเบี้ยประกัน', 'สาธารณูปโภค'] },
+      { id: 'debt', label: 'Debt', color: '#00B14F', text: '#FFFFFF', cats: ['ค่าผ่อนรถ', 'ค่ามือถือ', 'ค่าเบี้ยประกัน', 'สาธารณูปโภค'] },
       { id: 'business', label: 'Business', color: '#4CD084', text: '#004720', cats: ['ค่าวัสดุก่อสร้าง', 'ค่าแรงช่างรัตน์', 'ค่าแรงช่างอ้วน', 'ค่าแรงอื่นๆ/คอมมิชชั่น', 'ค่าแรงช่าง'] },
       { id: 'saving', label: 'Saving & Investment', color: '#9CE5B8', text: '#004720', cats: ['เงินลงทุน'] }
     ];
     const GROUP_MAP = Object.fromEntries(GROUPS.map(g => [g.id, g]));
 
-    const SYSTEM_CATEGORIES = ['โอนเงินระหว่างบัญชี', 'สำรองจ่าย/รอคืน'];
+    const SYSTEM_CATEGORIES = ['โอนเงินระหว่างบัญชี', 'สำรองจ่าย/รอคืน', 'จ่ายค่าบัตรเครดิต'];
     let OFFICIAL_CATEGORIES = [
       'อาหาร', 'กาแฟ', 'ของใช้ในบ้าน', 'ยา', 'ค่ารักษาพยาบาล/เสริมความงาม',
       'สาธารณูปโภค', 'ค่าเดินทาง', 'Art&Design', 'นันทนาการ',
@@ -2141,7 +2142,7 @@
       }
       for (const item of catRows) {
         const g = GROUP_MAP[item.group];
-        if (g && g.id !== 'income' && item.name && !g.cats.includes(item.name)) {
+        if (g && g.id !== 'income' && item.name && !SYSTEM_CATEGORIES.includes(item.name) && !g.cats.includes(item.name)) {
           g.cats.push(item.name);
         }
       }
@@ -2172,10 +2173,10 @@
 
     const FULL_MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
     const DAILY_MISSION_GROUPS = new Set(['lifestyle', 'food']);
-    const TODAY_DATE_STR = (() => {
+    function getTodayDateStr() {
       const d = new Date();
       return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-    })();
+    }
 
     const state = {
       pin: sessionStorage.getItem('raj_finance_pin') || '',
@@ -2189,7 +2190,7 @@
       dailyBudget: parseFloat(localStorage.getItem('raj_daily_budget') || '600') || 600,
       calYear: new Date().getFullYear(),
       calMonth: new Date().getMonth() + 1,
-      selectedDay: TODAY_DATE_STR,
+      selectedDay: getTodayDateStr(),
       showPersonal: true,
       showBusiness: true,
       filterType: 'all',
@@ -2224,12 +2225,12 @@
       if (isOpeningRow(r)) return { id: 'opening', label: 'Opening', color: '#C9BFAF' };
       if (isTransferRow(r)) return { id: 'transfer', label: 'Transfer', color: '#8E7CC3' };
       if (isAdvanceRow(r)) return { id: 'advance', label: 'Advance / Split', color: '#607D8B', text: '#FFFFFF' };
+      if (isCardPaymentRow(r)) return { id: 'card_payment', label: 'Card Payment', color: '#607D8B', text: '#FFFFFF' };
       if (r.Type === 'รายรับ') return GROUP_MAP.income;
       for (const g of GROUPS) {
         if (g.id !== 'income' && g.cats.includes(r.Category)) return g;
       }
-      // Default fallback for any uncategorized personal expense -> Lifestyle & Personal
-      return GROUP_MAP.lifestyle;
+      return { id: 'uncategorized', label: 'Uncategorized', color: '#9DA4A1', text: '#FFFFFF' };
     }
 
     function matchesScope(r) {
@@ -2250,15 +2251,33 @@
       return m ? m[1].trim() : '';
     }
 
+    function padTime(t) {
+      const parts = String(t || '00:00:00').trim().split(':');
+      const h = String(parseInt(parts[0], 10) || 0).padStart(2, '0');
+      const m = String(parseInt(parts[1], 10) || 0).padStart(2, '0');
+      const s = String(parseInt(parts[2], 10) || 0).padStart(2, '0');
+      return `${h}:${m}:${s}`;
+    }
+
     async function callApi(action, data = {}, pinOverride = null) {
-      const res = await fetch(API_URL, {
-        method: 'POST',
-        headers: { 'Content-Type': 'text/plain;charset=UTF-8' },
-        body: JSON.stringify({ pin: pinOverride || state.pin, action, data })
-      });
-      const json = await res.json().catch(() => ({ ok: false, error: 'bad_json' }));
-      if (!res.ok || !json.ok) throw new Error(json.error || `HTTP ${res.status}`);
-      return json;
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), 15000);
+      try {
+        const res = await fetch(API_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=UTF-8' },
+          body: JSON.stringify({ pin: pinOverride || state.pin, action, data }),
+          signal: controller.signal
+        });
+        const json = await res.json().catch(() => ({ ok: false, error: 'bad_json' }));
+        if (!res.ok || !json.ok) throw new Error(json.error || `HTTP ${res.status}`);
+        return json;
+      } catch (e) {
+        if (e && e.name === 'AbortError') throw new Error('Request timed out (15s)');
+        throw e;
+      } finally {
+        clearTimeout(timer);
+      }
     }
 
     // PIN Keypad
@@ -2481,15 +2500,19 @@
 
       // Compute UOB live delta after statement snapshot (loaded from Credit_Card_Info sheet or default)
       const uobSnap = state.creditCardInfo || DEFAULT_UOB_SNAPSHOT;
+      const asOfParts = String(uobSnap.asOfIso || '').trim().split(/\s+/);
+      const asOfIsoNorm = asOfParts[0] ? `${asOfParts[0]} ${padTime(asOfParts[1] || '00:00:00')}` : '';
       let uobDelta = 0;
       for (const r of state.rows) {
-        const ts = `${r.Date || ''} ${r.Time || '00:00:00'}`;
-        if (ts <= uobSnap.asOfIso) continue;
+        const ts = `${r.Date || ''} ${padTime(r.Time)}`;
+        if (asOfIsoNorm && ts <= asOfIsoNorm) continue;
         const amt = Number(r.Amount) || 0;
         if (r.Bank === 'UOB' && !isTransferRow(r)) {
           if (r.Type === 'รายจ่าย') uobDelta += amt;
           else if (r.Type === 'รายรับ') uobDelta -= amt;
         } else if (isTransferRow(r) && extractTransferTarget(r.Note) === 'UOB') {
+          uobDelta -= amt;
+        } else if (r.Bank !== 'UOB' && isCardPaymentRow(r) && !isTransferRow(r)) {
           uobDelta -= amt;
         }
       }
@@ -2591,6 +2614,7 @@
     }
 
     function renderDaily() {
+      const todayStr = getTodayDateStr();
       const budget = state.dailyBudget;
       document.getElementById('budgetBtnVal').textContent = budget.toLocaleString('en-US');
 
@@ -2604,7 +2628,7 @@
       }
 
       // 1. Today's Mission Card
-      const todaySpent = (dayMap[TODAY_DATE_STR]?.total) || 0;
+      const todaySpent = (dayMap[todayStr]?.total) || 0;
       const todayPass = todaySpent <= budget;
       const diff = Math.abs(budget - todaySpent);
       const pct = budget > 0 ? Math.min(100, (todaySpent / budget) * 100) : 100;
@@ -2643,7 +2667,7 @@
       const weekHtmls = [];
       for (let w = 0; w < slots.length; w += 7) {
         const week = slots.slice(w, w + 7);
-        const isActiveDay = (d) => d !== null && `${cy}-${pad(cm)}-${pad(d)}` <= TODAY_DATE_STR;
+        const isActiveDay = (d) => d !== null && `${cy}-${pad(cm)}-${pad(d)}` <= todayStr;
         const firstActiveIdx = week.findIndex(isActiveDay);
         const lastActiveIdx = week.reduce((acc, x, idx) => (isActiveDay(x) ? idx : acc), -1);
 
@@ -2652,8 +2676,8 @@
             return '<div class="cal-day-col empty"><div class="cal-date-label">&nbsp;</div><div class="cal-band-slot"></div></div>';
           }
           const ds = `${cy}-${pad(cm)}-${pad(d)}`;
-          const isFuture = ds > TODAY_DATE_STR;
-          const isToday = ds === TODAY_DATE_STR;
+          const isFuture = ds > todayStr;
+          const isToday = ds === todayStr;
           const spent = (dayMap[ds]?.total) || 0;
           const isPass = spent <= budget;
 
@@ -2689,17 +2713,23 @@
         weekHtmls.push(`<div class="cal-week-row">${cols}</div>`);
       }
 
-      // Current streak counting backwards from TODAY_DATE_STR
+      // Current streak counting backwards from today (or last day of month if viewing a past month)
       let streak = 0;
-      const cur = new Date(TODAY_DATE_STR + 'T00:00:00');
-      const monthStart = new Date(cy, cm - 1, 1);
-      while (cur >= monthStart && `${cur.getFullYear()}-${pad(cur.getMonth() + 1)}` === `${cy}-${pad(cm)}`) {
-        const ds = `${cur.getFullYear()}-${pad(cur.getMonth() + 1)}-${pad(cur.getDate())}`;
-        if (((dayMap[ds]?.total) || 0) <= budget) {
-          streak++;
-          cur.setDate(cur.getDate() - 1);
-        } else {
-          break;
+      const viewMonth = `${cy}-${pad(cm)}`;
+      const todayMonth = todayStr.slice(0, 7);
+      if (viewMonth <= todayMonth) {
+        const cur = viewMonth < todayMonth
+          ? new Date(cy, cm - 1, daysInMonth)
+          : new Date(todayStr + 'T00:00:00');
+        const monthStart = new Date(cy, cm - 1, 1);
+        while (cur >= monthStart && `${cur.getFullYear()}-${pad(cur.getMonth() + 1)}` === viewMonth) {
+          const ds = `${cur.getFullYear()}-${pad(cur.getMonth() + 1)}-${pad(cur.getDate())}`;
+          if (((dayMap[ds]?.total) || 0) <= budget) {
+            streak++;
+            cur.setDate(cur.getDate() - 1);
+          } else {
+            break;
+          }
         }
       }
 
@@ -2719,12 +2749,12 @@
       });
 
       // 3. Selected Day Detail Card
-      const sel = state.selectedDay || TODAY_DATE_STR;
+      const sel = state.selectedDay || todayStr;
       const selData = dayMap[sel] || { total: 0, items: [] };
       const selPass = selData.total <= budget;
       const m = sel.match(/^(\d{4})-(\d{2})-(\d{2})$/);
       const selLabel = m ? `${parseInt(m[3], 10)} ${ENG_MONTHS[parseInt(m[2], 10) - 1]} ${m[1]}` : sel;
-      document.getElementById('selDayTitle').textContent = sel === TODAY_DATE_STR ? `Today (${selLabel})` : selLabel;
+      document.getElementById('selDayTitle').textContent = sel === todayStr ? `Today (${selLabel})` : selLabel;
       document.getElementById('selDaySub').textContent = `${selData.items.length} qualifying ${selData.items.length === 1 ? 'item' : 'items'}`;
       const selBadge = document.getElementById('selDayBadge');
       selBadge.className = 'mission-pill num ' + (selPass ? 'pass' : 'over');
@@ -2835,7 +2865,7 @@
     function renderTransactions(periodRows) {
       syncSlideBarUI();
       const baseForCounts = state.filterGroup
-        ? periodRows.filter(r => !isOpeningRow(r) && !isTransferRow(r) && !isCardPaymentRow(r) && getRowGroup(r).id === state.filterGroup)
+        ? periodRows.filter(r => !isOpeningRow(r) && !isTransferRow(r) && !isCardPaymentRow(r) && !isAdvanceRow(r) && getRowGroup(r).id === state.filterGroup)
         : periodRows;
       const overallCount = baseForCounts.length;
       const txOnlyCount = baseForCounts.filter(r => (r.sheet || 'Transactions') === 'Transactions').length;
@@ -2849,8 +2879,8 @@
 
       const tagBar = document.getElementById('activeTagBar');
       const tags = [];
-      if (state.filterBank) tags.push(`<span class="active-tag" data-clear="bank">Account: ${state.filterBank} ✕</span>`);
-      if (state.filterGroup) tags.push(`<span class="active-tag" data-clear="grp">Group: ${GROUP_MAP[state.filterGroup]?.label || state.filterGroup} ✕</span>`);
+      if (state.filterBank) tags.push(`<span class="active-tag" data-clear="bank">Account: ${escapeHtml(state.filterBank)} ✕</span>`);
+      if (state.filterGroup) tags.push(`<span class="active-tag" data-clear="grp">Group: ${escapeHtml(GROUP_MAP[state.filterGroup]?.label || state.filterGroup)} ✕</span>`);
       tagBar.style.display = tags.length ? 'flex' : 'none';
       tagBar.innerHTML = tags.join('');
       tagBar.querySelectorAll('.active-tag').forEach(el => {
@@ -2865,8 +2895,8 @@
         const rowSheet = r.sheet || 'Transactions';
         if (state.txView !== 'Overall' && rowSheet !== state.txView) return false;
         if (state.filterType === 'uncat' && !isUncatRow(r)) return false;
-        if (state.filterType === 'รายจ่าย' && (r.Type !== 'รายจ่าย' || isTransferRow(r))) return false;
-        if (state.filterType === 'รายรับ' && (r.Type !== 'รายรับ' || isOpeningRow(r) || isTransferRow(r))) return false;
+        if (state.filterType === 'รายจ่าย' && (r.Type !== 'รายจ่าย' || isOpeningRow(r) || isTransferRow(r) || isCardPaymentRow(r) || isAdvanceRow(r))) return false;
+        if (state.filterType === 'รายรับ' && (r.Type !== 'รายรับ' || isOpeningRow(r) || isTransferRow(r) || isCardPaymentRow(r) || isAdvanceRow(r))) return false;
         if (state.filterType === 'โอนระหว่างบัญชี' && !isTransferRow(r)) return false;
         if (state.filterBank && r.Bank !== state.filterBank) return false;
         if (state.filterGroup) {
@@ -2893,8 +2923,8 @@
 
       const catOptsHtml = (current) => {
         const opts = [];
-        if (current && !OFFICIAL_SET.has(current)) opts.push(`<option value="${current}" selected>${current}</option>`);
-        OFFICIAL_CATEGORIES.forEach(c => opts.push(`<option value="${c}" ${c === current ? 'selected' : ''}>${c}</option>`));
+        if (current && !OFFICIAL_SET.has(current)) opts.push(`<option value="${escapeHtml(current)}" selected>${escapeHtml(current)}</option>`);
+        OFFICIAL_CATEGORIES.forEach(c => opts.push(`<option value="${escapeHtml(c)}" ${c === current ? 'selected' : ''}>${escapeHtml(c)}</option>`));
         return opts.join('');
       };
 
@@ -2968,6 +2998,7 @@
             showToast(`Category updated to "${newCat}"`);
             renderAll();
           } catch (err) {
+            sel.value = row.Category || '';
             showToast('Update failed: ' + err.message, true);
             sel.disabled = false;
           }
@@ -2993,7 +3024,7 @@
       const sel = document.getElementById('fCategory');
       const all = [...OFFICIAL_CATEGORIES, ...EXTRA_CATEGORIES];
       if (selected && !all.includes(selected)) all.unshift(selected);
-      sel.innerHTML = all.map(c => `<option value="${c}" ${c === selected ? 'selected' : ''}>${c}</option>`).join('');
+      sel.innerHTML = all.map(c => `<option value="${escapeHtml(c)}" ${c === selected ? 'selected' : ''}>${escapeHtml(c)}</option>`).join('');
     }
 
     function setModalType(type) {
@@ -3244,6 +3275,15 @@
         }
         ptrPullDist = 0;
       }, { passive: true });
+
+      pane.addEventListener('touchcancel', () => {
+        ptrStartY = null;
+        ptrPullDist = 0;
+        if (!ptrBusy) {
+          ptrEl.classList.remove('pulling', 'ready');
+          ptrEl.style.height = '0px';
+        }
+      }, { passive: true });
     });
 
     const lockBtnEl = document.getElementById('lockBtn');
@@ -3311,33 +3351,44 @@
       const row = state.editingRow;
       const rSheet = row.sheet || (row.Bank === 'UOB' ? 'Credit Card' : 'Transactions');
 
-      if (mine === 0) {
-        // Entire amount was paid on behalf of friends
-        await callApi('update', { ...row, sheet: rSheet, Category: 'สำรองจ่าย/รอคืน' });
-      } else {
-        // 1) Update existing row to My Share
-        await callApi('update', { ...row, sheet: rSheet, Amount: mine });
-        // 2) Create second row for Friends' Share as สำรองจ่าย/รอคืน
-        await callApi('create', {
-          sheet: rSheet,
-          Date: row.Date,
-          Time: row.Time,
-          Month: row.Month,
-          Bank: row.Bank,
-          Type: 'รายจ่าย',
-          Amount: friendAmt,
-          Category: 'สำรองจ่าย/รอคืน',
-          Account: row.Account || '',
-          Note: `[Split] ${row.Shop_Note || row.Note || row.Category}`,
-          Raw_SMS: row.Raw_SMS || 'Split',
-          Source: 'Split',
-          Ref: '',
-          Shop_Note: row.Shop_Note ? `${row.Shop_Note} (เพื่อน)` : 'สำรองจ่ายเพื่อน'
-        });
+      const btn = document.getElementById('applySplitBtn');
+      if (btn.disabled) return;
+      btn.disabled = true;
+      btn.textContent = 'Splitting...';
+      try {
+        if (mine === 0) {
+          // Entire amount was paid on behalf of friends
+          await callApi('update', { ...row, sheet: rSheet, Category: 'สำรองจ่าย/รอคืน' });
+        } else {
+          // 1) Update existing row to My Share
+          await callApi('update', { ...row, sheet: rSheet, Amount: mine });
+          // 2) Create second row for Friends' Share as สำรองจ่าย/รอคืน
+          await callApi('create', {
+            sheet: rSheet,
+            Date: row.Date,
+            Time: row.Time,
+            Month: row.Month,
+            Bank: row.Bank,
+            Type: 'รายจ่าย',
+            Amount: friendAmt,
+            Category: 'สำรองจ่าย/รอคืน',
+            Account: row.Account || '',
+            Note: `[Split] ${row.Shop_Note || row.Note || row.Category}`,
+            Raw_SMS: row.Raw_SMS || 'Split',
+            Source: 'Split',
+            Ref: '',
+            Shop_Note: row.Shop_Note ? `${row.Shop_Note} (เพื่อน)` : 'สำรองจ่ายเพื่อน'
+          });
+        }
+        closeModal();
+        await fetchRows(true);
+        showToast(`Split done: My share ${fmtBaht(mine)} / Advance ${fmtBaht(friendAmt)}`);
+      } catch (err) {
+        showToast('Split failed: ' + err.message, true);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Split Now';
       }
-      closeModal();
-      await fetchRows(true);
-      showToast(`Split done: My share ${fmtBaht(mine)} / Advance ${fmtBaht(friendAmt)}`);
     });
 
     // Manage Categories Modal handlers
