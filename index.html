@@ -2076,6 +2076,7 @@
           <select id="newCatGroup">
             <option value="lifestyle">Lifestyle &amp; Personal</option>
             <option value="food">Food &amp; Transport</option>
+            <option value="gaming">Gaming</option>
             <option value="debt">Debt</option>
             <option value="business">Business</option>
             <option value="saving">Saving &amp; Investment</option>
@@ -2095,24 +2096,25 @@
   <script>
     const API_URL = 'https://n8n.winkawins.win/webhook/raj-finance-api';
 
-    // 6 Unified Monochromatic Green Groups (Grab Palette)
+    // Unified Groups (Gaming sits #3 after Food & Transport, excluded from Expense & Daily)
     const GROUPS = [
       { id: 'income', label: 'Income', color: '#00B14F', text: '#FFFFFF', cats: [] },
       { id: 'lifestyle', label: 'Lifestyle & Personal', color: '#005C29', text: '#FFFFFF', cats: ['ของใช้ในบ้าน', 'ยา', 'ค่ารักษาพยาบาล/เสริมความงาม', 'Art&Design', 'นันทนาการ', 'งานออกแบบ'] },
       { id: 'food', label: 'Food & Transport', color: '#008A3D', text: '#FFFFFF', cats: ['อาหาร', 'กาแฟ', 'ค่าเดินทาง', 'อาหารและเครื่องดื่ม'] },
+      { id: 'gaming', label: 'Gaming', color: '#607D8B', text: '#FFFFFF', excluded: true, cats: ['Ags Guild'] },
       { id: 'debt', label: 'Debt', color: '#00B14F', text: '#FFFFFF', cats: ['ค่าผ่อนรถ', 'ค่ามือถือ', 'ค่าเบี้ยประกัน', 'สาธารณูปโภค'] },
       { id: 'business', label: 'Business', color: '#4CD084', text: '#004720', cats: ['ค่าวัสดุก่อสร้าง', 'ค่าแรงช่างรัตน์', 'ค่าแรงช่างอ้วน', 'ค่าแรงอื่นๆ/คอมมิชชั่น', 'ค่าแรงช่าง'] },
       { id: 'saving', label: 'Saving & Investment', color: '#9CE5B8', text: '#004720', cats: ['เงินลงทุน'] }
     ];
     const GROUP_MAP = Object.fromEntries(GROUPS.map(g => [g.id, g]));
 
-    const SYSTEM_CATEGORIES = ['โอนเงินระหว่างบัญชี', 'สำรองจ่าย/รอคืน', 'จ่ายค่าบัตรเครดิต', 'Game'];
+    const SYSTEM_CATEGORIES = ['โอนเงินระหว่างบัญชี', 'สำรองจ่าย/รอคืน', 'จ่ายค่าบัตรเครดิต'];
     let OFFICIAL_CATEGORIES = [
       'อาหาร', 'กาแฟ', 'ของใช้ในบ้าน', 'ยา', 'ค่ารักษาพยาบาล/เสริมความงาม',
       'สาธารณูปโภค', 'ค่าเดินทาง', 'Art&Design', 'นันทนาการ',
       'ค่าวัสดุก่อสร้าง', 'ค่าแรงช่างรัตน์', 'ค่าแรงช่างอ้วน', 'ค่าแรงอื่นๆ/คอมมิชชั่น',
       'เงินลงทุน', 'จ่ายค่าบัตรเครดิต', 'ค่าผ่อนรถ', 'ค่ามือถือ', 'ค่าเบี้ยประกัน',
-      'โอนเงินระหว่างบัญชี', 'สำรองจ่าย/รอคืน', 'Game'
+      'โอนเงินระหว่างบัญชี', 'สำรองจ่าย/รอคืน', 'Ags Guild'
     ];
     let OFFICIAL_SET = new Set(OFFICIAL_CATEGORIES);
     const EXTRA_CATEGORIES = ['รายรับทั่วไป', 'ยอดยกมา'];
@@ -2217,17 +2219,17 @@
     function isOpeningRow(r) { return r.Category === 'ยอดยกมา'; }
     function isTransferRow(r) { return r.Type === 'โอนระหว่างบัญชี' || r.Category === 'โอนเงินระหว่างบัญชี'; }
     function isAdvanceRow(r) { return r.Category === 'สำรองจ่าย/รอคืน'; }
-    function isGameRow(r) { return r.Category === 'Game'; }
+    function isGameRow(r) { return Boolean(GROUP_MAP.gaming && GROUP_MAP.gaming.cats.includes(r.Category)); }
     function isCardPaymentRow(r) { return r.Category === 'จ่ายค่าบัตรเครดิต'; }
     function isBusinessRow(r) { return BUSINESS_SET.has(r.Category); }
 
-    // Map every transaction into one of the 6 unified color groups
+    // Map every transaction into one of the unified color groups
     function getRowGroup(r) {
       if (isOpeningRow(r)) return { id: 'opening', label: 'Opening', color: '#C9BFAF' };
       if (isTransferRow(r)) return { id: 'transfer', label: 'Transfer', color: '#8E7CC3' };
       if (isAdvanceRow(r)) return { id: 'advance', label: 'Advance / Split', color: '#607D8B', text: '#FFFFFF' };
-      if (isGameRow(r)) return { id: 'game', label: 'Game', color: '#607D8B', text: '#FFFFFF' };
       if (isCardPaymentRow(r)) return { id: 'card_payment', label: 'Card Payment', color: '#607D8B', text: '#FFFFFF' };
+      if (isGameRow(r)) return GROUP_MAP.gaming;
       if (r.Type === 'รายรับ') return GROUP_MAP.income;
       for (const g of GROUPS) {
         if (g.id !== 'income' && g.cats.includes(r.Category)) return g;
@@ -2451,8 +2453,12 @@
       const groupTotals = Object.fromEntries(GROUPS.map(g => [g.id, 0]));
 
       for (const r of periodRows) {
-        if (isOpeningRow(r) || isTransferRow(r) || isCardPaymentRow(r) || isAdvanceRow(r) || isGameRow(r)) continue;
+        if (isOpeningRow(r) || isTransferRow(r) || isCardPaymentRow(r) || isAdvanceRow(r)) continue;
         const amt = Number(r.Amount) || 0;
+        if (isGameRow(r)) {
+          groupTotals.gaming += (r.Type === 'รายรับ' ? amt : -amt);
+          continue;
+        }
         const grp = getRowGroup(r);
         if (groupTotals[grp.id] !== undefined) groupTotals[grp.id] += amt;
 
@@ -2794,7 +2800,7 @@
       let offset = 0;
 
       const slices = totalOut > 0
-        ? expenseGroups.filter(g => groupTotals[g.id] > 0).map(g => {
+        ? expenseGroups.filter(g => !g.excluded && groupTotals[g.id] > 0).map(g => {
             const pct = groupTotals[g.id] / totalOut;
             const len = pct * circ;
             const s = `<circle cx="98" cy="98" r="${r}" fill="none" stroke="${g.color}" stroke-width="24" stroke-dasharray="${len} ${circ - len}" stroke-dashoffset="${-offset}" />`;
@@ -2806,6 +2812,10 @@
       const legendHtml = expenseGroups.map(g => {
         const val = groupTotals[g.id] || 0;
         const pct = totalOut > 0 ? Math.round((val / totalOut) * 100) : 0;
+        const amtTxt = g.excluded
+          ? `${val > 0 ? '+' : val < 0 ? '-' : ''}${fmtBaht(Math.abs(val))}`
+          : fmtBaht(val);
+        const rightTag = g.excluded ? 'Excl.' : `${pct}%`;
         return `
           <div class="grp-leg-row ${state.filterGroup === g.id ? 'active-filter' : ''}" data-grp="${g.id}">
             <div class="grp-leg-left">
@@ -2813,8 +2823,8 @@
               <span class="grp-leg-name">${g.label}</span>
             </div>
             <div class="grp-leg-right">
-              <span class="grp-leg-amt num">${fmtBaht(val)}</span>
-              <span class="grp-leg-pct num">${pct}%</span>
+              <span class="grp-leg-amt num">${amtTxt}</span>
+              <span class="grp-leg-pct num">${rightTag}</span>
             </div>
           </div>
         `;
@@ -2867,7 +2877,7 @@
     function renderTransactions(periodRows) {
       syncSlideBarUI();
       const baseForCounts = state.filterGroup
-        ? periodRows.filter(r => !isOpeningRow(r) && !isTransferRow(r) && !isCardPaymentRow(r) && !isAdvanceRow(r) && !isGameRow(r) && getRowGroup(r).id === state.filterGroup)
+        ? periodRows.filter(r => !isOpeningRow(r) && !isTransferRow(r) && !isCardPaymentRow(r) && !isAdvanceRow(r) && getRowGroup(r).id === state.filterGroup)
         : periodRows;
       const overallCount = baseForCounts.length;
       const txOnlyCount = baseForCounts.filter(r => (r.sheet || 'Transactions') === 'Transactions').length;
@@ -2902,7 +2912,7 @@
         if (state.filterType === 'โอนระหว่างบัญชี' && !isTransferRow(r)) return false;
         if (state.filterBank && r.Bank !== state.filterBank) return false;
         if (state.filterGroup) {
-          if (isOpeningRow(r) || isTransferRow(r) || isCardPaymentRow(r) || isAdvanceRow(r) || isGameRow(r)) return false;
+          if (isOpeningRow(r) || isTransferRow(r) || isCardPaymentRow(r) || isAdvanceRow(r)) return false;
           if (getRowGroup(r).id !== state.filterGroup) return false;
         }
         return true;
