@@ -2267,8 +2267,9 @@
       const controller = new AbortController();
       const timer = setTimeout(() => controller.abort(), 15000);
       try {
-        const res = await fetch(API_URL, {
+        const res = await fetch(`${API_URL}?t=${Date.now()}`, {
           method: 'POST',
+          cache: 'no-store',
           headers: { 'Content-Type': 'text/plain;charset=UTF-8' },
           body: JSON.stringify({ pin: pinOverride || state.pin, action, data }),
           signal: controller.signal
@@ -2303,6 +2304,7 @@
         state.rows = (res.rows || []).map(r => ({ ...r, sheet: r.sheet || (r.Bank === 'UOB' ? 'Credit Card' : 'Transactions') }));
         if (res.creditCardInfo) state.creditCardInfo = res.creditCardInfo;
         if (res.categories) applyServerCategories(res.categories);
+        state.lastFetchedAt = Date.now();
         document.getElementById('pinScreen').classList.add('hidden');
         state.pinInput = '';
         updatePinDots();
@@ -2343,25 +2345,51 @@
       el.textContent = `Updated ${pad(d.getHours())}:${pad(d.getMinutes())}`;
     }
 
+    let fetchInFlight = null;
     async function fetchRows(silent = false) {
-      try {
-        const res = await callApi('list');
-        state.rows = (res.rows || []).map(r => ({ ...r, sheet: r.sheet || (r.Bank === 'UOB' ? 'Credit Card' : 'Transactions') }));
-        if (res.creditCardInfo) state.creditCardInfo = res.creditCardInfo;
-        if (res.categories) applyServerCategories(res.categories);
-        renderAll();
-        updateSyncTimestamp();
-        if (!silent) showToast('Synced latest data');
-      } catch (e) {
-        if (e.message === 'invalid_pin') {
-          sessionStorage.removeItem('raj_finance_pin');
-          state.pin = '';
-          document.getElementById('pinScreen').classList.remove('hidden');
-        } else {
-          showToast('Sync failed: ' + e.message, true);
+      if (!state.pin) return;
+      if (fetchInFlight) return fetchInFlight;
+      fetchInFlight = (async () => {
+        try {
+          const res = await callApi('list');
+          state.rows = (res.rows || []).map(r => ({ ...r, sheet: r.sheet || (r.Bank === 'UOB' ? 'Credit Card' : 'Transactions') }));
+          if (res.creditCardInfo) state.creditCardInfo = res.creditCardInfo;
+          if (res.categories) applyServerCategories(res.categories);
+          state.lastFetchedAt = Date.now();
+          renderAll();
+          updateSyncTimestamp();
+          if (!silent) showToast('Synced latest data');
+        } catch (e) {
+          if (e.message === 'invalid_pin') {
+            sessionStorage.removeItem('raj_finance_pin');
+            state.pin = '';
+            document.getElementById('pinScreen').classList.remove('hidden');
+          } else if (!silent) {
+            showToast('Sync failed: ' + e.message, true);
+          }
+        } finally {
+          fetchInFlight = null;
         }
+      })();
+      return fetchInFlight;
+    }
+
+    function autoSyncIfStale(maxAgeMs = 8000) {
+      if (!state.pin) return;
+      const pinVisible = !document.getElementById('pinScreen').classList.contains('hidden');
+      if (pinVisible) return;
+      if (!state.lastFetchedAt || Date.now() - state.lastFetchedAt > maxAgeMs) {
+        fetchRows(true);
       }
     }
+
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible') autoSyncIfStale(5000);
+    });
+    window.addEventListener('pageshow', (e) => {
+      if (e.persisted) autoSyncIfStale(0);
+    });
+    window.addEventListener('focus', () => autoSyncIfStale(10000));
 
     function getPeriodRows() {
       const mk = getMonthKey();
@@ -3232,6 +3260,7 @@
       b.addEventListener('click', () => {
         document.getElementById('appFrame').dataset.tab = b.dataset.go;
         syncTabUI();
+        autoSyncIfStale(15000);
       });
     });
 
