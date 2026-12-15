@@ -482,7 +482,7 @@
     }
     .cal-stats-header {
       display: grid;
-      grid-template-columns: 1.15fr 0.85fr 1fr;
+      grid-template-columns: 1.1fr 1fr 1fr;
       gap: 8px;
       padding: 0 4px 14px;
     }
@@ -1776,7 +1776,7 @@
           <div class="mission-head">
             <div class="mission-title-wrap">
               <h3 class="card-title">Daily Mission</h3>
-              <span class="mission-sub">Lifestyle &amp; Personal + Food &amp; Transport</span>
+              <span class="mission-sub">Food &amp; Transport</span>
             </div>
             <button type="button" class="budget-edit-btn" id="toggleBudgetEdit">Limit: <span id="budgetBtnVal">600</span> Baht</button>
           </div>
@@ -1792,6 +1792,30 @@
           </div>
           <div class="mission-bar-track">
             <div class="mission-bar-fill pass" id="todayMissionBar" style="width:0%"></div>
+          </div>
+        </div>
+
+        <!-- 1b. Monthly Lifestyle Budget Card -->
+        <div class="mission-card">
+          <div class="mission-head">
+            <div class="mission-title-wrap">
+              <h3 class="card-title">Lifestyle</h3>
+              <span class="mission-sub" id="lifestyleMonthSub">Lifestyle &amp; Personal · Monthly</span>
+            </div>
+            <button type="button" class="budget-edit-btn" id="toggleLifestyleEdit">Limit: <span id="lifestyleBtnVal">8,000</span> Baht</button>
+          </div>
+          <div class="budget-editor" id="lifestyleEditor">
+            <input type="number" id="lifestyleBudgetInput" min="1" step="500" inputmode="decimal" placeholder="Monthly limit (Baht)" />
+            <button type="button" class="budget-save-btn" id="saveLifestyleBtn">Save</button>
+          </div>
+          <div class="mission-readout">
+            <div class="mission-amount num pass" id="lifestyleMissionAmt">
+              <span id="lifestyleSpentNum">0.00</span><span class="slash">/</span><span class="limit-txt" id="lifestyleLimitNum">8,000.00 Baht</span>
+            </div>
+            <span class="mission-pill pass num" id="lifestyleStatusPill">8,000.00 Baht left</span>
+          </div>
+          <div class="mission-bar-track">
+            <div class="mission-bar-fill pass" id="lifestyleMissionBar" style="width:0%"></div>
           </div>
         </div>
 
@@ -1817,10 +1841,10 @@
               </span>
             </div>
             <div class="cal-stat-col">
-              <span class="cal-stat-lbl">Streak</span>
+              <span class="cal-stat-lbl">Lifestyle</span>
               <span class="cal-stat-main num">
-                <span id="statStreakNum">0</span>
-                <span class="unit">days</span>
+                <span id="statLifestyleNum">0</span>
+                <span class="unit">Baht</span>
               </span>
             </div>
             <div class="cal-stat-col">
@@ -2174,7 +2198,7 @@
     const ENG_MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
     const FULL_MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
-    const DAILY_MISSION_GROUPS = new Set(['lifestyle', 'food']);
+    const DAILY_MISSION_GROUPS = new Set(['food']);
     function getTodayDateStr() {
       const d = new Date();
       return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
@@ -2190,6 +2214,7 @@
       year: new Date().getFullYear(),
       month: new Date().getMonth() + 1,
       dailyBudget: parseFloat(localStorage.getItem('raj_daily_budget') || '600') || 600,
+      lifestyleBudget: parseFloat(localStorage.getItem('raj_lifestyle_budget') || '8000') || 8000,
       calYear: new Date().getFullYear(),
       calMonth: new Date().getMonth() + 1,
       selectedDay: getTodayDateStr(),
@@ -2643,6 +2668,12 @@
       return DAILY_MISSION_GROUPS.has(getRowGroup(r).id);
     }
 
+    function isLifestyleRow(r) {
+      if (isOpeningRow(r) || isTransferRow(r) || isCardPaymentRow(r) || isAdvanceRow(r) || isGameRow(r)) return false;
+      if (r.Type !== 'รายจ่าย') return false;
+      return getRowGroup(r).id === 'lifestyle';
+    }
+
     function fmtCompactCircle(amt) {
       if (amt <= 0) return '0';
       if (amt >= 1000) return `${(amt / 1000).toFixed(1).replace(/\.0$/, '')}k`;
@@ -2681,6 +2712,34 @@
       const barEl = document.getElementById('todayMissionBar');
       barEl.className = 'mission-bar-fill ' + (todayPass ? 'pass' : 'over');
       barEl.style.width = `${pct}%`;
+
+      // 1b. Monthly Lifestyle Budget Card (tracks the viewed calendar month)
+      const viewMonth = `${state.calYear}-${pad(state.calMonth)}`;
+      const lifestyleLimit = state.lifestyleBudget;
+      let lifestyleSpent = 0;
+      for (const r of state.rows) {
+        if (!isLifestyleRow(r)) continue;
+        const rm = r.Month || (r.Date || '').slice(0, 7);
+        if (rm === viewMonth) lifestyleSpent += Number(r.Amount) || 0;
+      }
+      const lifePass = lifestyleSpent <= lifestyleLimit;
+      const lifeDiff = Math.abs(lifestyleLimit - lifestyleSpent);
+      const lifePct = lifestyleLimit > 0 ? Math.min(100, (lifestyleSpent / lifestyleLimit) * 100) : 100;
+
+      document.getElementById('lifestyleMonthSub').textContent = `Lifestyle & Personal · ${ENG_MONTHS[state.calMonth - 1]} ${state.calYear}`;
+      document.getElementById('lifestyleBtnVal').textContent = lifestyleLimit.toLocaleString('en-US');
+      const lifeAmtEl = document.getElementById('lifestyleMissionAmt');
+      lifeAmtEl.className = 'mission-amount num ' + (lifePass ? 'pass' : 'over');
+      document.getElementById('lifestyleSpentNum').textContent = fmt(lifestyleSpent);
+      document.getElementById('lifestyleLimitNum').textContent = fmtBaht(lifestyleLimit);
+
+      const lifePillEl = document.getElementById('lifestyleStatusPill');
+      lifePillEl.className = 'mission-pill num ' + (lifePass ? 'pass' : 'over');
+      lifePillEl.textContent = lifePass ? `${fmtBaht(lifeDiff)} left` : `Over ${fmtBaht(lifeDiff)}`;
+
+      const lifeBarEl = document.getElementById('lifestyleMissionBar');
+      lifeBarEl.className = 'mission-bar-fill ' + (lifePass ? 'pass' : 'over');
+      lifeBarEl.style.width = `${lifePct}%`;
 
       // 2. Reference-style Calendar for state.calYear / state.calMonth
       const cy = state.calYear;
@@ -2749,29 +2808,11 @@
         weekHtmls.push(`<div class="cal-week-row">${cols}</div>`);
       }
 
-      // Current streak counting backwards from today (or last day of month if viewing a past month)
-      let streak = 0;
-      const viewMonth = `${cy}-${pad(cm)}`;
-      const todayMonth = todayStr.slice(0, 7);
-      if (viewMonth <= todayMonth) {
-        const cur = viewMonth < todayMonth
-          ? new Date(cy, cm - 1, daysInMonth)
-          : new Date(todayStr + 'T00:00:00');
-        const monthStart = new Date(cy, cm - 1, 1);
-        while (cur >= monthStart && `${cur.getFullYear()}-${pad(cur.getMonth() + 1)}` === viewMonth) {
-          const ds = `${cur.getFullYear()}-${pad(cur.getMonth() + 1)}-${pad(cur.getDate())}`;
-          if (((dayMap[ds]?.total) || 0) <= budget) {
-            streak++;
-            cur.setDate(cur.getDate() - 1);
-          } else {
-            break;
-          }
-        }
-      }
-
       const avgSpend = elapsedCount > 0 ? Math.round(elapsedSpendSum / elapsedCount) : 0;
       document.getElementById('statCompletedDays').textContent = `${passedCount}/${daysInMonth}`;
-      document.getElementById('statStreakNum').textContent = streak;
+      const statLifeEl = document.getElementById('statLifestyleNum');
+      statLifeEl.textContent = Math.round(lifestyleSpent).toLocaleString('en-US');
+      statLifeEl.style.color = lifePass ? '' : 'var(--expense-red)';
       document.getElementById('statDailyAvg').textContent = avgSpend.toLocaleString('en-US');
 
       const weeksEl = document.getElementById('dailyCalWeeks');
@@ -2798,7 +2839,7 @@
 
       const listEl = document.getElementById('selDayList');
       if (!selData.items.length) {
-        listEl.innerHTML = `<div class="empty-state" style="padding:14px 8px">0.00 Baht spent in Lifestyle &amp; Food — Mission Passed</div>`;
+        listEl.innerHTML = `<div class="empty-state" style="padding:14px 8px">0.00 Baht spent in Food &amp; Transport — Mission Passed</div>`;
       } else {
         listEl.innerHTML = selData.items.map(r => {
           const grp = getRowGroup(r);
@@ -3409,6 +3450,23 @@
       budgetEditor.classList.remove('open');
       renderDaily();
       showToast(`Daily mission set to ${fmtBaht(v)}`);
+    });
+
+    const lifestyleEditor = document.getElementById('lifestyleEditor');
+    const lifestyleBudgetInput = document.getElementById('lifestyleBudgetInput');
+    document.getElementById('toggleLifestyleEdit').addEventListener('click', () => {
+      lifestyleBudgetInput.value = state.lifestyleBudget;
+      lifestyleEditor.classList.toggle('open');
+      if (lifestyleEditor.classList.contains('open')) lifestyleBudgetInput.focus();
+    });
+    document.getElementById('saveLifestyleBtn').addEventListener('click', () => {
+      const v = parseFloat(lifestyleBudgetInput.value);
+      if (Number.isNaN(v) || v <= 0) { showToast('Enter a valid monthly budget', true); return; }
+      state.lifestyleBudget = v;
+      localStorage.setItem('raj_lifestyle_budget', String(v));
+      lifestyleEditor.classList.remove('open');
+      renderDaily();
+      showToast(`Lifestyle monthly limit set to ${fmtBaht(v)}`);
     });
 
     document.getElementById('calPrevMonth').addEventListener('click', () => {
